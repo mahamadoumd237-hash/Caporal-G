@@ -357,4 +357,127 @@ animate();
 })();
 </script>
 </body>
+</html>// JOYSTICK MOBILE
+const joystick=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+let dragging=false;
+
+function joystickMove(e){
+if(!dragging)return;
+const rect=joystick.getBoundingClientRect();
+const touch=e.touches?e.touches[0]:e;
+let dx=touch.clientX-(rect.left+rect.width/2);
+let dy=touch.clientY-(rect.top+rect.height/2);
+const max=38;
+const length=Math.hypot(dx,dy);
+if(length>max){dx=dx/length*max;dy=dy/length*max;}
+stick.style.transform=`translate(${dx}px,${dy}px)`;
+moveX=dx/max;
+moveZ=dy/max;
+}
+joystick.addEventListener("pointerdown",e=>{
+dragging=true;
+joystick.setPointerCapture(e.pointerId);
+joystickMove(e);
+});
+joystick.addEventListener("pointermove",joystickMove);
+joystick.addEventListener("pointerup",()=>{
+dragging=false;moveX=0;moveZ=0;
+stick.style.transform="translate(0,0)";
+});
+joystick.addEventListener("pointercancel",()=>{
+dragging=false;moveX=0;moveZ=0;
+stick.style.transform="translate(0,0)";
+});
+
+// CLAVIER ORDINATEUR
+window.addEventListener("keydown",e=>{
+keys[e.key.toLowerCase()]=true;
+});
+window.addEventListener("keyup",e=>{
+keys[e.key.toLowerCase()]=false;
+});
+
+// ANIMATION
+function animate(){
+requestAnimationFrame(animate);
+const dt=Math.min(clock.getDelta(),.05);
+
+let x=moveX;
+let z=moveZ;
+
+if(keys["w"]||keys["z"]||keys["arrowup"])z-=1;
+if(keys["s"]||keys["arrowdown"])z+=1;
+if(keys["a"]||keys["q"]||keys["arrowleft"])x-=1;
+if(keys["d"]||keys["arrowright"])x+=1;
+
+const moving=Math.abs(x)+Math.abs(z)>.05;
+
+if(moving){
+const length=Math.hypot(x,z)||1;
+x/=length;z/=length;
+hero.position.x+=x*8*dt;
+hero.position.z+=z*8*dt;
+hero.rotation.y=Math.atan2(-x,-z);
+angle+=dt*10;
+legs[0].rotation.x=Math.sin(angle)*.55;
+legs[1].rotation.x=-Math.sin(angle)*.55;
+}else{
+legs[0].rotation.x=0;
+legs[1].rotation.x=0;
+}
+
+hero.position.x=Math.max(-230,Math.min(230,hero.position.x));
+hero.position.z=Math.max(-230,Math.min(230,hero.position.z));
+
+// CAMÉRA TROISIÈME PERSONNE
+const target=new THREE.Vector3(
+hero.position.x,
+hero.position.y+3,
+hero.position.z
+);
+const desired=new THREE.Vector3(
+hero.position.x,
+hero.position.y+5,
+hero.position.z+10
+);
+camera.position.lerp(desired,1-Math.pow(.001,dt));
+camera.lookAt(target);
+
+// CIRCULATION
+cars.forEach(c=>{
+c.group.position.z+=c.speed*dt;
+if(c.group.position.z>250)c.group.position.z=-250;
+});
+
+// PIÉTONS
+people.forEach(p=>{
+p.phase+=dt*2;
+p.group.position.x=p.originX+Math.sin(p.phase)*2;
+p.group.position.z=p.originZ+Math.cos(p.phase*.7)*2;
+p.legs[0].rotation.x=Math.sin(p.phase)*.25;
+p.legs[1].rotation.x=-Math.sin(p.phase)*.25;
+});
+
+// AFFICHAGE
+document.getElementById("stats").innerHTML=
+"Quartier : Bamako<br>Mission : Explorer la ville<br>"+
+"Position : "+Math.round(hero.position.x)+", "+Math.round(hero.position.z);
+
+renderer.render(scene,camera);
+}
+
+// REDIMENSIONNEMENT
+window.addEventListener("resize",()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+
+// DÉMARRAGE
+document.getElementById("loading").style.display="none";
+animate();
+showMessage("Bienvenue dans Mali Game !");
+</script>
+</body>
 </html>
