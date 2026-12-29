@@ -1,16 +1,24 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#17232b"><title>MALI GAME 3D — Bamako Stories</title>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17232b">
+<title>MALI GAME 3D — Bamako Stories</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bc2d1;font-family:system-ui;color:white}canvas{display:block;touch-action:none}
-.hud{position:fixed;z-index:2;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;gap:8px}.panel{background:#101c2bdb;border:1px solid #ffffff35;border-radius:13px;padding:8px 12px;box-shadow:0 5px 18px #0004}.brand{font-weight:950;letter-spacing:2px;color:#f4c66d}.sub{font-size:10px;color:#d9e1e4}.stats{text-align:right;font-size:12px;line-height:1.5}#mission{position:fixed;z-index:2;top:76px;left:10px;max-width:230px;background:#101c2bdb;border:1px solid #ffffff30;border-radius:10px;padding:8px 11px;font-size:11px}#toast{position:fixed;z-index:5;top:125px;left:50%;transform:translateX(-50%);background:#101c2bf2;border:1px solid #f4c66d;border-radius:12px;padding:10px 14px;max-width:88vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.hud{position:fixed;z-index:2;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;gap:8px}.panel{background:#101c2bdb;border:1px solid #ffffff35;border-radius:13px;padding:8px 12px;box-shadow:0 5px 18px #0004}.brand{font-weight:950;letter-spacing:2px;color:#f4c66d}.sub{font-size:10px;color:#d9e1e4}.stats{text-align:right;font-size:12px;line-height:1.5}#mission{position:fixed;z-index:2;top:76px;left:10px;max-width:240px;background:#101c2bdb;border:1px solid #ffffff30;border-radius:10px;padding:8px 11px;font-size:11px}#toast{position:fixed;z-index:5;top:125px;left:50%;transform:translateX(-50%);background:#101c2bf2;border:1px solid #f4c66d;border-radius:12px;padding:10px 14px;max-width:88vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 .pad{position:fixed;z-index:4;left:12px;bottom:16px;display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:3px}.btn{background:#10243bdb;border:1px solid #ffffff77;border-radius:14px;color:white;font-size:20px;font-weight:900;touch-action:none;user-select:none}.pad #up{grid-column:2}.pad #left{grid-column:1;grid-row:2}.pad #down{grid-column:2;grid-row:2}.pad #right{grid-column:3;grid-row:2}.actions{position:fixed;z-index:4;right:12px;bottom:20px;display:flex;flex-direction:column;gap:9px}.act{width:82px;height:58px;border-color:#f4c66d;color:#f4c66d;font-size:11px}
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(145deg,#071522ed,#203b36e8)}.card{width:min(460px,100%);padding:24px;border-radius:22px;background:#101e2e;border:1px solid #f4c66d88;text-align:center;box-shadow:0 20px 70px #0009}h1{margin:3px 0;color:#f4c66d;font-size:34px}p{font-size:13px;line-height:1.5;color:#d7e0e4}.start{width:100%;padding:14px;border:0;border-radius:12px;background:#f4c66d;color:#172431;font-weight:950;font-size:15px;margin-top:8px}.hint{font-size:11px;color:#aebfc8}
-</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
 <div class="hud"><div class="panel"><div class="brand">MALI GAME</div><div class="sub">BAMAKO STORIES • 3D MONDE OUVERT</div></div><div class="panel stats">❤️ <b id="hp">100</b>%<br>💵 <b id="cash">250</b> FCFA<br>🚘 <b id="mode">À PIED</b></div></div>
 <div id="mission"><b>MISSION 1</b><br>Va parler à Amadou près du marché.</div><div id="toast"></div>
 <div class="pad"><button class="btn" id="up">▲</button><button class="btn" id="left">◀</button><button class="btn" id="down">▼</button><button class="btn" id="right">▶</button></div>
 <div class="actions"><button class="btn act" id="action">ENTRER<br>/ PARLER</button><button class="btn act" id="horn">KLAXON</button></div>
-<div class="overlay" id="intro"><div class="card"><div style="font-size:42px">🏙️ 🚕 🌴</div><h1>MALI GAME 3D</h1><b style="color:#f4c66d">BAMAKO STORIES</b><p>Découvre une ville 3D inspirée de Bamako. Explore les rues, marche dans les quartiers, conduis des voitures et accomplis des missions avec une caméra derrière ton personnage.</p><p><b>Mobile :</b> flèches et bouton ENTRER / PARLER.<br><b>Ordinateur :</b> ZQSD ou flèches, E pour entrer ou parler, espace pour klaxonner.</p><div class="hint">Connexion Internet nécessaire pour charger le moteur 3D.</div><button class="start" id="start">JOUER À MALI GAME</button></div></div>
+<div class="overlay" id="intro"><div class="card"><div style="font-size:42px">🏙️ 🚕 🌴</div><h1>MALI GAME 3D</h1><b style="color:#f4c66d">BAMAKO STORIES</b><p>Explore une ville 3D inspirée de Bamako. Marche dans les quartiers, monte dans une voiture et accomplis des missions avec ton propre personnage.</p><p><b>Mobile :</b> flèches et bouton ENTRER / PARLER.<br><b>Ordinateur :</b> ZQSD ou flèches, E pour entrer ou parler, espace pour klaxonner.</p><div class="hint">Connexion Internet nécessaire pour charger le moteur 3D.</div><button class="start" id="start">JOUER À MALI GAME</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc8d8);scene.fog=new THREE.Fog(0x9cc8d8,75,230);
@@ -25,7 +33,31 @@ for(let i=-2;i<=2;i++){let r=new THREE.Mesh(new THREE.BoxGeometry(12,.12,420),ma
 const colors=[0xb77b51,0xd0aa78,0x9d8b72,0xc5b18b,0x946b50];for(let z=-170;z<=170;z+=48)for(let x=-170;x<=170;x+=48){if(Math.abs(x%70)<11||Math.abs(z%70)<11)continue;let w=17+Math.abs(x+z)%9,d=15+Math.abs(x-z)%8,h=8+Math.abs(x*3+z)%17;box(scene,x,0,z,w,h,d,colors[Math.abs(Math.floor(x+z))%colors.length]);box(scene,x,h,z,w+.7,.7,d+.7,0x744d37)}
 for(let i=0;i<9;i++){let x=-23+i*5,z=18+(i%2)*5;box(scene,x,0,z,3.5,2.5,3,[0xd4a348,0x9b6541,0x567a64][i%3]);let roof=new THREE.Mesh(new THREE.ConeGeometry(2.8,1.4,4),mat([0xc65a3b,0xe0b54f,0x557c71][i%3]));roof.position.set(x,3,z);roof.rotation.y=Math.PI/4;scene.add(roof)}
 for(let i=0;i<58;i++){let x=(i*47)%370-185,z=(i*83)%370-185;if(Math.abs(x%70)<12||Math.abs(z%70)<12)continue;tree(x,z,.65+(i%4)*.12)}
-const player=new THREE.Group();let body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),mat(0x233d58));body.position.y=1.2;body.castShadow=true;player.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),mat(0xb8794e));head.position.y=2.15;player.add(head);scene.add(player);player.position.set(-48,0,-35);
+
+// PERSONNAGE PRINCIPAL : t-shirt orange, pantalon cargo noir, baskets noir/blanc, montre argentée
+const player=new THREE.Group();
+const skinMat=new THREE.MeshStandardMaterial({color:0x874a31,roughness:.72});
+const shirtMat=new THREE.MeshStandardMaterial({color:0xff6500,roughness:.82});
+const pantsMat=new THREE.MeshStandardMaterial({color:0x17191d,roughness:.95});
+const shoeMat=new THREE.MeshStandardMaterial({color:0x111317,roughness:.75});
+const soleMat=new THREE.MeshStandardMaterial({color:0xe5e5df,roughness:.8});
+const hairMat=new THREE.MeshStandardMaterial({color:0x11100f,roughness:1});
+const metalMat=new THREE.MeshStandardMaterial({color:0xbfc4c8,metalness:.82,roughness:.25});
+function avatarPart(parent,geo,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function avatarBox(parent,x,y,z,w,h,d,material){return avatarPart(parent,new THREE.BoxGeometry(w,h,d),material,x,y,z)}
+for(const side of [-1,1]){const leg=new THREE.Group();leg.position.set(side*.23,1.02,0);player.add(leg);avatarPart(leg,new THREE.CapsuleGeometry(.19,.78,6,12),pantsMat,0,-.43,0,1,1,.92);avatarBox(leg,side*.02,-.25,.19,.31,.29,.12,pantsMat);avatarBox(leg,side*.02,-.63,.02,.32,.15,.34,pantsMat);avatarBox(leg,0,-.91,.16,.39,.12,.62,soleMat);avatarBox(leg,0,-.83,.17,.37,.20,.59,shoeMat);avatarBox(leg,0,-.72,.34,.28,.08,.18,soleMat)}
+avatarPart(player,new THREE.CapsuleGeometry(.43,.72,8,16),shirtMat,0,1.72,0,1.05,1.05,.72);
+avatarPart(player,new THREE.CylinderGeometry(.16,.16,.22,16),skinMat,0,2.22,0);
+for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.43,2.03,0);arm.rotation.z=side*.10;player.add(arm);avatarPart(arm,new THREE.CapsuleGeometry(.135,.47,6,12),shirtMat,side*.04,-.20,0,1,1,.95);avatarPart(arm,new THREE.CapsuleGeometry(.115,.43,6,12),skinMat,side*.06,-.64,0);avatarPart(arm,new THREE.SphereGeometry(.13,12,10),skinMat,side*.06,-.91,.015,1,.9,.7);if(side===1){avatarPart(arm,new THREE.CylinderGeometry(.105,.105,.075,20),metalMat,side*.06,-.69,.02).rotation.x=Math.PI/2;avatarBox(arm,side*.06,-.69,.075,.12,.09,.035,metalMat)}}
+avatarPart(player,new THREE.SphereGeometry(.31,24,20),skinMat,0,2.52,0,1,.99,.91);
+for(const side of [-1,1])avatarPart(player,new THREE.SphereGeometry(.07,12,10),skinMat,side*.30,2.52,0);
+avatarPart(player,new THREE.SphereGeometry(.32,20,16),hairMat,0,2.73,-.025,1.02,.66,.98);
+for(let i=0;i<13;i++){const a=i*Math.PI*2/13;avatarPart(player,new THREE.SphereGeometry(.075,8,7),hairMat,Math.cos(a)*.24,2.88,Math.sin(a)*.22,.9,.8,.9)}
+const eyeMat=new THREE.MeshStandardMaterial({color:0x17120f});for(const side of [-1,1])avatarPart(player,new THREE.SphereGeometry(.027,8,8),eyeMat,side*.105,2.56,.278,1,1,.5);
+avatarPart(player,new THREE.SphereGeometry(.045,10,8),skinMat,0,2.48,.30,.7,1,.65);
+avatarBox(player,0,2.39,.285,.11,.018,.025,new THREE.MeshStandardMaterial({color:0x4c211b}));
+scene.add(player);player.position.set(-48,0,-35);
+
 function person(x,z,color,name){let g=new THREE.Group();let b=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.8,4,8),mat(color));b.position.y=1;g.add(b);let h=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),mat(0xb8794e));h.position.y=1.9;g.add(h);g.position.set(x,0,z);g.userData.name=name;scene.add(g);return g}
 const amadou=person(-26,24,0xd1a64d,'Amadou'),aissata=person(95,-65,0x814a50,'Aïssata');
 function car(x,z,color){let g=new THREE.Group();box(g,0,.5,0,4.3,1.1,2.1,color);box(g,0,1.35,0,2.25,.85,1.8,0x273c4b);for(let xx of [-1.35,1.35])for(let zz of [-1.1,1.1]){let wh=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,12),mat(0x151719));wh.rotation.z=Math.PI/2;wh.position.set(xx,.48,zz);g.add(wh)}g.position.set(x,0,z);scene.add(g);return g}
@@ -39,4 +71,6 @@ function move(dt){let f=(keys.ArrowUp||keys.w||keys.W||keys.z||keys.Z?1:0)-(keys
 function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(started)move(dt);let target=currentCar?currentCar.position:player.position;let behind=new THREE.Vector3(Math.sin(player.rotation.y)*10,7,Math.cos(player.rotation.y)*10);camera.position.lerp(new THREE.Vector3(target.x-behind.x,target.y+behind.y,target.z-behind.z),.09);camera.lookAt(target.x,target.y+1.4,target.z);renderer.render(scene,camera)}loop();
 function bind(id,x,y){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch.x=x;touch.y=y});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{touch.x=0;touch.y=0}))}bind('up',0,-1);bind('down',0,1);bind('left',-1,0);bind('right',1,0);
 document.getElementById('action').onclick=action;document.getElementById('horn').onclick=()=>say('POOOON !');addEventListener('keydown',e=>{keys[e.key]=true;if(e.key.toLowerCase()==='e')action();if(e.key===' ')say('POOOON !')});addEventListener('keyup',e=>keys[e.key]=false);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});document.getElementById('start').onclick=()=>{started=true;document.getElementById('intro').style.display='none';ui();say('Bienvenue à Bamako ! Va retrouver Amadou près du marché.')};
-</script></body></html>
+</script>
+</body>
+</html>
