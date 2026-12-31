@@ -318,6 +318,13 @@ const buildings=[];
 const residentialHomes=[];
 // Zones solides : aucun personnage ne peut entrer dans les murs.
 function blockedAt(x,z,radius=.55){
+  // Laisser un passage libre au niveau de la porte d'entrée de chaque maison.
+  const atHomeDoor=residentialHomes.some(h=>
+    Math.abs(x-h.x)<.95+radius &&
+    z>h.z+h.frontDepth/2-.45 &&
+    z<h.z+h.frontDepth/2+1.35
+  );
+  if(atHomeDoor)return false;
   return buildings.some(b=>x+radius>b.x-b.halfW&&x-radius<b.x+b.halfW&&z+radius>b.z-b.halfD&&z-radius<b.z+b.halfD);
 }
 function moveCharacter(obj,dx,dz,radius=.55){
@@ -1155,7 +1162,7 @@ residentialHomes.forEach(h=>makeBusinessInterior(h));
 function showBusinessPanel(b){
   const panel=document.getElementById('businessPanel');
   document.getElementById('businessTitle').textContent=b.name;
-  document.getElementById('businessText').textContent=b.desc+' Prix : '+businessPrice(b)+' FCFA.';
+  document.getElementById('businessText').textContent=b.type==='home'?b.desc+' Appuie sur ACTION pour entrer et visiter la maison.':b.desc+' Prix : '+businessPrice(b)+' FCFA.';
   document.getElementById('businessBuy').textContent=businessButton(b);
   document.getElementById('businessBuy').style.display=b.type==='home'?'none':'block';
   panel.style.display='block';
@@ -1322,18 +1329,20 @@ document.getElementById('run').onpointercancel=()=>running=false;
 function action(){
 if(!active)return;
 if(insideBusiness){leaveBusiness();return;}
+// Priorité à la porte des maisons pour éviter qu'un commerce voisin bloque l'entrée.
+let nearestHome=null,homeDistance=7;
+for(const h of residentialHomes){
+ const doorX=h.x,doorZ=h.z+h.frontDepth/2+1.0;
+ const d=Math.hypot(player.position.x-doorX,player.position.z-doorZ);
+ if(d<homeDistance){homeDistance=d;nearestHome=h;}
+}
+if(nearestHome){enterBusiness(nearestHome);return;}
 let nearestBusiness=null,businessDistance=7;
 for(const b of businesses){
  const d=Math.hypot(player.position.x-(b.x+3.1),player.position.z-(b.z+5.5));
  if(d<businessDistance){businessDistance=d;nearestBusiness=b;}
 }
 if(nearestBusiness){enterBusiness(nearestBusiness);return;}
-let nearestHome=null,homeDistance=6.2;
-for(const h of residentialHomes){
- const d=Math.hypot(player.position.x-h.x,player.position.z-(h.z+h.frontDepth/2+1.4));
- if(d<homeDistance){homeDistance=d;nearestHome=h;}
-}
-if(nearestHome){enterBusiness(nearestHome);return;}
 if(inCar){
 inCar=false;
 player.visible=true;
@@ -1354,7 +1363,7 @@ if(nearest){
 car=nearest;inCar=true;player.visible=false;
 document.getElementById('hint').textContent='Tu conduis ! ACTION pour sortir';
 }else{
-document.getElementById('hint').textContent='Approche-toi d’un véhicule';
+document.getElementById('hint').textContent='Approche-toi de la porte d’une maison ou d’un véhicule';
 }
 }
 document.getElementById('action').onclick=action;
