@@ -315,6 +315,39 @@ pedestrians.push(p);
 let carTemplate=null;
 const carRoots=[];
 function attachCar(root){
+  if(root.userData.bus){
+    // Minibus SOTRAMA : carrosserie profilée, vitres, pare-chocs et roues.
+    const green=material(0x159447), dark=material(0x172127);
+    const glass=new THREE.MeshStandardMaterial({color:0x8fc5d5,metalness:.15,roughness:.25});
+    const shape=new THREE.Shape();
+    shape.moveTo(-1.05,.48); shape.lineTo(-1.05,1.55);
+    shape.quadraticCurveTo(-1.02,1.85,-.7,1.88);
+    shape.lineTo(.55,1.88); shape.quadraticCurveTo(1.02,1.85,1.05,1.45);
+    shape.lineTo(1.05,.48); shape.closePath();
+    const body=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:3.8,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.09,bevelThickness:.08}),green);
+    body.position.z=-1.9; body.castShadow=true; root.add(body);
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(2.2,.16,3.55),material(0xf2d33d));
+    stripe.position.set(0,1.02,0); root.add(stripe);
+    for(const z of [-1.15,-.35,.48,1.25]){
+      const win=new THREE.Mesh(new THREE.BoxGeometry(2.02,.65,.65),glass);
+      win.position.set(0,1.52,z); root.add(win);
+    }
+    const front=new THREE.Mesh(new THREE.BoxGeometry(1.65,.42,.08),glass);
+    front.position.set(0,1.52,-1.97); root.add(front);
+    for(const x of [-.88,.88]) for(const z of [-1.25,1.25]){
+      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.2,20),dark);
+      wheel.rotation.z=Math.PI/2; wheel.position.set(x,.42,z); root.add(wheel);
+    }
+    const bumper=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,2.05,12),dark);
+    bumper.rotation.z=Math.PI/2; bumper.position.set(0,.55,-2); root.add(bumper);
+    const label=document.createElement('canvas'); label.width=512; label.height=128;
+    const ctx=label.getContext('2d'); ctx.fillStyle='#087c39'; ctx.fillRect(0,0,512,128);
+    ctx.fillStyle='#fff'; ctx.font='bold 76px Arial'; ctx.textAlign='center'; ctx.fillText('SOTRAMA',256,91);
+    const tex=new THREE.CanvasTexture(label);
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.55,.38),new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+    sign.position.set(1.12,1.48,.1); sign.rotation.y=Math.PI/2; root.add(sign);
+    return;
+  }
   if(!carTemplate)return;
   const model=carTemplate.clone(true);
   const box=new THREE.Box3().setFromObject(model);
