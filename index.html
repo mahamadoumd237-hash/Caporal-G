@@ -59,8 +59,9 @@ Explore Bamako, conduis les véhicules et accomplis tes missions.</p>
 </div>
 
 <script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+import { clone } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js';
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91c4e2);
@@ -139,30 +140,40 @@ scene.add(rail);
 // BATIMENTS ET QUARTIERS
 const buildings=[];
 function house(x,z,w,h,d,color){
-const b=new THREE.Mesh(
-new THREE.BoxGeometry(w,h,d),material(color));
-b.position.set(x,h/2,z);
-b.castShadow=true;b.receiveShadow=true;
-scene.add(b);buildings.push(b);
+  // Architecture arrondie et octogonale : pas de maisons en cubes.
+  const radius=Math.max(w,d)*.43;
+  const wall=new THREE.Mesh(
+    new THREE.CylinderGeometry(radius*.94,radius,h,8,1),
+    material(color)
+  );
+  wall.position.set(x,h/2,z);
+  wall.castShadow=true; wall.receiveShadow=true;
+  scene.add(wall); buildings.push(wall);
 
-const roof=new THREE.Mesh(
-new THREE.BoxGeometry(w+.3,.25,d+.3),material(0x754c32));
-roof.position.set(x,h+.1,z);
-scene.add(roof);
+  const roof=new THREE.Mesh(
+    new THREE.CylinderGeometry(radius*1.08,radius*1.08,.35,8),
+    material(0x80543a)
+  );
+  roof.position.set(x,h+.16,z); roof.castShadow=true; scene.add(roof);
 
-const door=new THREE.Mesh(
-new THREE.BoxGeometry(1.2,2,.12),material(0x49301e));
-door.position.set(x,1,z+d/2+.08);
-scene.add(door);
+  const door=new THREE.Mesh(
+    new THREE.CylinderGeometry(.58,.58,1.9,12),
+    material(0x49301e)
+  );
+  door.scale.set(.72,1,.16);
+  door.position.set(x, .95, z+radius*.91);
+  scene.add(door);
 
-for(let y=3;y<h-1;y+=2.8){
-for(let side of [-1,1]){
-const win=new THREE.Mesh(
-new THREE.BoxGeometry(.08,1,1.2),material(0x6b9cae));
-win.position.set(x+side*(w/2+.02),y,z);
-scene.add(win);
-}
-}
+  for(let side=0;side<4;side++){
+    const a=side*Math.PI/2;
+    const win=new THREE.Mesh(
+      new THREE.CircleGeometry(.42,16),
+      material(0x6b9cae)
+    );
+    win.position.set(x+Math.sin(a)*radius*.96, h*.58, z+Math.cos(a)*radius*.96);
+    win.rotation.y=a;
+    scene.add(win);
+  }
 }
 
 // QUARTIERS RESIDENTIELS
@@ -186,76 +197,105 @@ house(45,-35,15,7,15,0xb87c48);
 house(25,-55,18,7,12,0xc99b62);
 
 for(let i=0;i<10;i++){
-const shop=new THREE.Mesh(
-new THREE.BoxGeometry(4,3,4),material(0xb7793d));
-shop.position.set(12+i*5,1.5,-20);
-scene.add(shop);
-const roof=new THREE.Mesh(
-new THREE.BoxGeometry(4.5,.3,4.5),material(0x51443a));
-roof.position.set(12+i*5,3.1,-20);
-scene.add(roof);
+  const shop=new THREE.Mesh(
+    new THREE.CylinderGeometry(1.65,1.8,2.8,10),
+    material(0xb7793d)
+  );
+  shop.position.set(12+i*5,1.4,-20);
+  scene.add(shop);
+  const awning=new THREE.Mesh(
+    new THREE.CylinderGeometry(1.9,1.9,.22,10),
+    material(0x51443a)
+  );
+  awning.position.set(12+i*5,2.9,-20);
+  scene.add(awning);
 }
 
 // PALMIERS
 function palm(x,z){
-const trunk=new THREE.Mesh(
-new THREE.CylinderGeometry(.18,.3,5,8),material(0x76502d));
-trunk.position.set(x,2.5,z);scene.add(trunk);
-for(let i=0;i<8;i++){
-const leaf=new THREE.Mesh(
-new THREE.BoxGeometry(.3,.12,3),material(0x27723b));
-leaf.position.set(x,5,z);
-leaf.rotation.y=i*Math.PI/4;
-leaf.rotation.x=.35;
-scene.add(leaf);
-}
+  const trunk=new THREE.Mesh(
+    new THREE.CylinderGeometry(.18,.3,5,10),material(0x76502d));
+  trunk.position.set(x,2.5,z); scene.add(trunk);
+  for(let i=0;i<8;i++){
+    const leaf=new THREE.Mesh(
+      new THREE.ConeGeometry(.48,3.6,7),material(0x27723b));
+    leaf.position.set(x,5.2,z);
+    leaf.rotation.z=Math.PI/2.5;
+    leaf.rotation.y=i*Math.PI/4;
+    leaf.scale.set(.65,1.5,.65);
+    scene.add(leaf);
+  }
 }
 for(let i=0;i<35;i++){
 palm(-100+Math.random()*200,-70+Math.random()*140);
 }
 
-// PERSONNAGE
-function makePerson(color=0x2869a2){
-const g=new THREE.Group();
-const skin=material(0x955e40);
-const shirt=material(color);
-const pants=material(0x272a36);
+// PERSONNAGES HUMAIN 3D AVEC SQUELETTE ET ANIMATIONS GLB
+const gltfLoader=new GLTFLoader();
+const humanRoots=[];
+const animationMixers=[];
+let humanTemplate=null;
+let humanClips=[];
+let humanLoadFailed=false;
 
-const torso=new THREE.Mesh(
-new THREE.CylinderGeometry(.35,.42,.95,12),shirt);
-torso.position.y=1.45;g.add(torso);
-
-const neck=new THREE.Mesh(
-new THREE.CylinderGeometry(.13,.15,.2,10),skin);
-neck.position.y=2;g.add(neck);
-
-const head=new THREE.Mesh(
-new THREE.SphereGeometry(.29,16,12),skin);
-head.position.y=2.3;g.add(head);
-
-const hair=new THREE.Mesh(
-new THREE.SphereGeometry(.3,16,8),material(0x17120e));
-hair.scale.set(1,.5,1);
-hair.position.set(0,2.5,0);g.add(hair);
-
-const arms=[],legs=[];
-for(const s of [-1,1]){
-const arm=new THREE.Group();
-arm.position.set(s*.48,1.8,0);
-const a=new THREE.Mesh(
-new THREE.CapsuleGeometry(.13,.55,4,8),shirt);
-a.position.y=-.35;arm.add(a);g.add(arm);arms.push(arm);
-
-const leg=new THREE.Group();
-leg.position.set(s*.2,.95,0);
-const l=new THREE.Mesh(
-new THREE.CapsuleGeometry(.16,.62,4,8),pants);
-l.position.y=-.35;leg.add(l);g.add(leg);legs.push(leg);
+function makePerson(){
+  const root=new THREE.Group();
+  root.userData={kind:'human', actions:{}, currentAction:null, mixer:null};
+  scene.add(root);
+  humanRoots.push(root);
+  return root;
 }
-g.userData={arms,legs};
-g.traverse(o=>{if(o.isMesh)o.castShadow=true});
-return g;
+function attachHuman(root){
+  if(!humanTemplate)return;
+  const model=clone(humanTemplate);
+  model.rotation.y=Math.PI;
+  const box=new THREE.Box3().setFromObject(model);
+  const size=box.getSize(new THREE.Vector3());
+  const center=box.getCenter(new THREE.Vector3());
+  const scale=1.8/Math.max(size.y,.001);
+  model.scale.setScalar(scale);
+  model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  root.add(model);
+  const mixer=new THREE.AnimationMixer(model);
+  const actions={};
+  for(const clip of humanClips){
+    const n=clip.name.toLowerCase();
+    if(n.includes('idle'))actions.idle=mixer.clipAction(clip);
+    else if(n.includes('walk'))actions.walk=mixer.clipAction(clip);
+    else if(n.includes('run'))actions.run=mixer.clipAction(clip);
+  }
+  const first=actions.idle||actions.walk||actions.run||mixer.clipAction(humanClips[0]);
+  if(first){first.play();root.userData.currentAction=first;}
+  root.userData.mixer=mixer;
+  root.userData.actions=actions;
+  animationMixers.push(mixer);
 }
+function setHumanMotion(root,motion){
+  const actions=root.userData.actions;
+  const next=actions[motion]||actions.idle||actions.walk||actions.run;
+  if(next&&next!==root.userData.currentAction){
+    if(root.userData.currentAction)root.userData.currentAction.fadeOut(.18);
+    next.reset().fadeIn(.18).play();
+    root.userData.currentAction=next;
+  }
+}
+gltfLoader.load(
+  'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb',
+  gltf=>{
+    humanTemplate=gltf.scene;
+    humanClips=gltf.animations||[];
+    humanRoots.forEach(attachHuman);
+    document.getElementById('hint').textContent='Personnage humain 3D chargé';
+  },
+  undefined,
+  error=>{
+    humanLoadFailed=true;
+    console.error('Chargement du personnage 3D impossible',error);
+    document.getElementById('hint').textContent='Modèle 3D indisponible : vérifie Internet';
+  }
+);
+
 const player=makePerson();
 scene.add(player);
 player.position.set(0,0,5);
@@ -271,34 +311,40 @@ scene.add(p);
 pedestrians.push(p);
 }
 
-// VEHICULES
-function makeCar(x,z,color,type='car'){
-const g=new THREE.Group();
-const bus=type==='bus';
-const body=new THREE.Mesh(
-new THREE.BoxGeometry(bus?2.7:2.2,bus?1.5:.8,bus?6:4),
-material(color));
-body.position.y=bus?1.15:.8;g.add(body);
-
-const cabin=new THREE.Mesh(
-new THREE.BoxGeometry(bus?2.4:1.7,bus?1:.75,bus?3.4:2),
-material(0x54869a));
-cabin.position.set(0,bus?2.25:1.48,-.1);
-g.add(cabin);
-
-const wheels=[];
-for(const sx of [-1,1])for(const sz of [-1.3,1.3]){
-const wheel=new THREE.Mesh(
-new THREE.CylinderGeometry(.38,.38,.2,16),
-material(0x151515));
-wheel.rotation.z=Math.PI/2;
-wheel.position.set(sx,.42,sz);
-g.add(wheel);wheels.push(wheel);
+// VEHICULES 3D GLB
+let carTemplate=null;
+const carRoots=[];
+function attachCar(root){
+  if(!carTemplate)return;
+  const model=carTemplate.clone(true);
+  const box=new THREE.Box3().setFromObject(model);
+  const size=box.getSize(new THREE.Vector3());
+  const center=box.getCenter(new THREE.Vector3());
+  const scale=4.4/Math.max(size.z,size.x);
+  model.scale.setScalar(scale);
+  model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  root.add(model);
 }
-g.position.set(x,0,z);
-g.userData={wheels,speed:0,bus};
-scene.add(g);
-return g;
+const carLoader=new GLTFLoader();
+carLoader.load(
+  'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/ferrari.glb',
+  gltf=>{
+    carTemplate=gltf.scene;
+    carRoots.forEach(attachCar);
+    document.getElementById('hint').textContent='Véhicules 3D chargés';
+  },
+  undefined,
+  error=>{console.error('Chargement voiture 3D impossible',error);}
+);
+function makeCar(x,z,color,type='car'){
+  const g=new THREE.Group();
+  g.position.set(x,0,z);
+  g.userData={wheels:[],speed:0,bus:type==='bus'};
+  scene.add(g);
+  carRoots.push(g);
+  if(carTemplate)attachCar(g);
+  return g;
 }
 
 const cars=[
@@ -310,20 +356,25 @@ makeCar(50,5,0x228d43,'bus'),
 makeCar(-48,-20,0xe2c52e)
 ];
 
-// MOTOS
+// MOTOS : roues, cadre tubulaire et selle, sans carrosserie cubique
 function makeMoto(x,z){
-const g=new THREE.Group();
-const frame=new THREE.Mesh(
-new THREE.BoxGeometry(.35,.4,1.5),material(0xd72b20));
-frame.position.y=.85;g.add(frame);
-for(const zz of [-.65,.65]){
-const wheel=new THREE.Mesh(
-new THREE.TorusGeometry(.32,.1,8,16),material(0x151515));
-wheel.rotation.y=Math.PI/2;
-wheel.position.set(0,.4,zz);g.add(wheel);
-}
-g.position.set(x,0,z);scene.add(g);
-return g;
+  const g=new THREE.Group();
+  const dark=material(0x171717),red=material(0xd72b20),metal=material(0x999999);
+  for(const zz of [-.72,.72]){
+    const wheel=new THREE.Mesh(new THREE.TorusGeometry(.34,.105,10,24),dark);
+    wheel.rotation.y=Math.PI/2; wheel.position.set(0,.38,zz); g.add(wheel);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.24,12),metal);
+    hub.rotation.z=Math.PI/2; hub.position.set(0,.38,zz); g.add(hub);
+  }
+  const frame=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,1.15,10),metal);
+  frame.rotation.x=Math.PI/2; frame.position.set(0,.72,0); g.add(frame);
+  const tank=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),red);
+  tank.scale.set(.85,.7,1.15); tank.position.set(0,1.05,-.12); g.add(tank);
+  const seat=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.48,4,10),dark);
+  seat.rotation.x=Math.PI/2; seat.position.set(0,1.18,.42); g.add(seat);
+  const handle=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.85,10),metal);
+  handle.rotation.z=Math.PI/2; handle.position.set(0,1.35,-.62); g.add(handle);
+  g.position.set(x,0,z); scene.add(g); return g;
 }
 const motos=[makeMoto(12,12),makeMoto(-35,5),makeMoto(55,-20)];
 
@@ -429,15 +480,9 @@ player.position.x-=Math.sin(angle)*speed*dt;
 player.position.z-=Math.cos(angle)*speed*dt;
 player.rotation.y=angle;
 walk+=dt*(running?12:7);
-player.userData.legs.forEach((l,i)=>{
-l.rotation.x=Math.sin(walk+i*Math.PI)*.65;
-});
-player.userData.arms.forEach((a,i)=>{
-a.rotation.x=-Math.sin(walk+i*Math.PI)*.5;
-});
+setHumanMotion(player,running?'run':'walk');
 }else{
-player.userData.legs.forEach(l=>l.rotation.x=0);
-player.userData.arms.forEach(a=>a.rotation.x=0);
+setHumanMotion(player,'idle');
 }
 
 player.position.x=THREE.MathUtils.clamp(player.position.x,-110,110);
@@ -454,9 +499,12 @@ camera.lookAt(player.position.x,1.5,player.position.z);
 
 // PIETONS
 pedestrians.forEach((p,i)=>{
-p.position.x+=Math.sin(i*4+clock.elapsedTime)*p.userData.walkSpeed*dt;
-p.position.z+=Math.cos(i*3+clock.elapsedTime)*p.userData.walkSpeed*dt;
+  p.position.x+=Math.sin(i*4+clock.elapsedTime)*p.userData.walkSpeed*dt;
+  p.position.z+=Math.cos(i*3+clock.elapsedTime)*p.userData.walkSpeed*dt;
+  p.rotation.y=Math.atan2(Math.sin(i*4+clock.elapsedTime),Math.cos(i*3+clock.elapsedTime));
+  setHumanMotion(p,'walk');
 });
+animationMixers.forEach(m=>m.update(dt));
 
 // MARKER
 marker.rotation.y+=dt;
@@ -502,7 +550,7 @@ animate();
 document.getElementById('play').onclick=()=>{
 active=true;
 document.getElementById('start').style.display='none';
-document.getElementById('hint').textContent='Bienvenue à Bamako';
+document.getElementById('hint').textContent='Chargement des modèles 3D…';
 };
 
 addEventListener('resize',()=>{
