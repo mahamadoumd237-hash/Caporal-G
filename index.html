@@ -42,6 +42,10 @@ button:active{transform:scale(.92);filter:brightness(1.2)}
 #start{background:radial-gradient(ellipse at 50% 38%,#29475a 0%,#101820 68%)}
 #start h1{text-shadow:0 4px 18px #0009;letter-spacing:2px}
 #play{box-shadow:0 5px 18px #ffd43b55}
+
+#speedHud{position:absolute;top:58px;right:10px;min-width:112px;text-align:center;font-size:10px;letter-spacing:1px;color:#d8e8f0}
+#speedHud strong{font-size:22px;color:#ffd43b;margin:0 4px}
+#speedHud small{font-size:9px;color:#b8c8d0}
 </style>
 </head>
 <body>
@@ -61,6 +65,7 @@ Explore Bamako, conduis les véhicules et accomplis tes missions.</p>
 </div>
 <div class="panel">❤️ <span id="health">100</span>%</div>
 </div>
+<div id="speedHud" class="panel">VITESSE <strong id="speedValue">0</strong> <small>km/h</small></div>
 <div id="mission" class="panel">MISSION 01<br>Visite le Grand Marché.</div>
 <canvas id="map" width="105" height="105"></canvas>
 <div id="hint">Bienvenue à Bamako</div>
@@ -151,6 +156,17 @@ const a=new THREE.Mesh(
 new THREE.BoxGeometry(.15,.03,2.5),material(0xe8dfb0));
 a.position.set(0,.16,i);scene.add(a);
 }
+
+
+// PASSAGES PIETONS AUX GRANDS CARREFOURS
+function zebraCrossing(x,z,vertical=true){
+  for(let i=0;i<7;i++){
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(vertical?5.8:.72,.035,vertical?.72:5.8),new THREE.MeshStandardMaterial({color:0xe8e5d8,roughness:.9}));
+    stripe.position.set(x+(vertical?0:(i-3)*.9),.17,z+(vertical?(i-3)*.9:0));
+    scene.add(stripe);
+  }
+}
+for(const p of [-50,0,50]){zebraCrossing(p,-4,true);zebraCrossing(-4,p,false);}
 
 // FLEUVE NIGER
 const river=new THREE.Mesh(
@@ -682,6 +698,14 @@ money+=1000;
 document.getElementById('money').textContent=money+' FCFA';
 document.getElementById('mission').innerHTML='MISSION TERMINÉE !<br>+1000 FCFA';
 document.getElementById('hint').textContent='Mission réussie !';
+}
+
+
+// Compteur de vitesse actualisé en continu
+const speedValue=document.getElementById('speedValue');
+if(speedValue){
+  const currentSpeed=inCar&&car?Math.round(Math.abs(car.userData.speed)*3.6):Math.round(moving?(running?12:6):0);
+  speedValue.textContent=String(currentSpeed);
 }
 
 // MINI-CARTE
