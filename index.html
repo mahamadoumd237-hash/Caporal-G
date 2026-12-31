@@ -546,6 +546,83 @@ marketStall(28,-13,0x347b54);
 marketStall(36,-13,0x315d8a);
 marketStall(44,-13,0xc94d3d);
 
+
+// NOUVEAUX SECTEURS DE BAMAKO : parc de quartier et terrain de sport
+function mapTree(x,z,scale=1){
+  const g=new THREE.Group();
+  const bark=material(0x705034),leaf=material(0x52733b),leafLight=material(0x78904a);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*scale,.34*scale,2.5*scale,7),bark);
+  trunk.position.y=1.25*scale;trunk.castShadow=true;g.add(trunk);
+  for(let i=0;i<5;i++){
+    const crown=new THREE.Mesh(new THREE.SphereGeometry((1.05+(i%2)*.18)*scale,9,7),i%2?leaf:leafLight);
+    crown.position.set(Math.sin(i*2.4)*.62*scale,(2.45+(i%3)*.38)*scale,Math.cos(i*2.4)*.58*scale);
+    crown.scale.y=.72;crown.castShadow=true;g.add(crown);
+  }
+  g.position.set(x,0,z);scene.add(g);
+}
+function mapSign(x,z,label){
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#174d3b';ctx.fillRect(0,0,512,128);
+  ctx.strokeStyle='#e8d29b';ctx.lineWidth=8;ctx.strokeRect(7,7,498,114);
+  ctx.fillStyle='#fff0c7';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText(label,256,80);
+  const board=new THREE.Mesh(new THREE.PlaneGeometry(5.5,1.35),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(canvas)}));
+  board.position.set(x,3.1,z);scene.add(board);
+  const postMat=material(0x514332);
+  for(const dx of [-2.1,2.1]){
+    const post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,2.7,7),postMat);
+    post.position.set(x+dx,1.35,z);scene.add(post);
+  }
+}
+// Parc arboré avec allées, bancs, pelouse et éclairage.
+const parkBase=new THREE.Mesh(new THREE.BoxGeometry(25,.12,23),material(0x78905a));
+parkBase.position.set(-62,.06,85);parkBase.receiveShadow=true;scene.add(parkBase);
+const pathMat=material(0xc8b18b);
+for(const [x,z,w,d] of [[-62,85,2,22],[-62,85,24,1.6]]){
+  const path=new THREE.Mesh(new THREE.BoxGeometry(w,.035,d),pathMat);
+  path.position.set(x,.14,z);scene.add(path);
+}
+for(const [x,z] of [[-71,77],[-53,77],[-71,93],[-53,93]])mapTree(x,z,.85);
+for(const [x,z] of [[-68,84],[-56,84]]){
+  const bench=new THREE.Mesh(new THREE.BoxGeometry(2,.16,.55),material(0x805536));
+  bench.position.set(x,.42,z);scene.add(bench);
+}
+mapSign(-62,72,'PARC DE QUARTIER');
+// Terrain de football de proximité, clôture, lignes blanches et cages.
+const pitch=new THREE.Mesh(new THREE.BoxGeometry(36,.16,22),material(0x557b43));
+pitch.position.set(62,.08,85);pitch.receiveShadow=true;scene.add(pitch);
+const lineMat=material(0xe8e8d8);
+function pitchLine(x,z,w,d){
+  const line=new THREE.Mesh(new THREE.BoxGeometry(w,.025,d),lineMat);
+  line.position.set(x,.18,z);scene.add(line);
+}
+pitchLine(62,74,36,.12);pitchLine(62,96,36,.12);
+pitchLine(44,85,.12,22);pitchLine(80,85,.12,22);pitchLine(62,85,.12,22);
+const centerCircle=new THREE.Mesh(new THREE.RingGeometry(3.1,3.24,32),lineMat);
+centerCircle.rotation.x=-Math.PI/2;centerCircle.position.set(62,.19,85);scene.add(centerCircle);
+for(const side of [-1,1]){
+  const goalZ=85;
+  const goal=new THREE.Group();
+  const postMat=material(0xe8e8df);
+  for(const x of [-2.1,2.1]){
+    const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2.1,8),postMat);
+    post.position.set(x,1.05,0);goal.add(post);
+  }
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,4.2,8),postMat);
+  bar.rotation.z=Math.PI/2;bar.position.y=2.1;goal.add(bar);
+  goal.position.set(62,0,goalZ+side*10.7);scene.add(goal);
+}
+mapSign(62,70,'TERRAIN DE SPORT');
+// Végétation sahélienne irrégulière sur les terrains libres, loin des chaussées et façades.
+let planted=0,attempts=0;
+while(planted<34&&attempts<500){
+  attempts++;
+  const x=-108+Math.random()*216,z=-72+Math.random()*150;
+  const onRoad=Math.abs(x-Math.round(x/25)*25)<7||Math.abs(z-Math.round(z/25)*25)<7;
+  const inNewFacilities=(x>-77&&x<-47&&z>70&&z<101)||(x>42&&x<82&&z>69&&z<101);
+  if(onRoad||inNewFacilities||blockedAt(x,z,2.2))continue;
+  mapTree(x,z,.55+Math.random()*.45);planted++;
+}
+
 // BANCS PUBLICS ET POUBELLES SUR LES TROTTOIRS
 function streetBench(x,z){
   const wood=material(0x805536),metal=material(0x333a3c);
