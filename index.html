@@ -913,7 +913,10 @@ function update(dt){
 let forward=-(my||((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0));
 let side=(-mx||((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0));
 
-const moving=Math.abs(forward)+Math.abs(side)>.05;
+const inputLength=Math.hypot(forward,side);
+const moving=inputLength>.08;
+const inputPower=Math.min(1,inputLength);
+if(moving){forward=forward/Math.max(1,inputLength);side=side/Math.max(1,inputLength);}
 
 if(inCar&&car){
 const speed=running?24:15;
@@ -924,12 +927,14 @@ car.position.z-=Math.cos(car.rotation.y)*car.userData.speed*dt;
 car.userData.wheels.forEach(w=>w.rotation.x+=car.userData.speed*dt*2);
 player.position.copy(car.position);
 }else if(moving){
-angle=Math.atan2(side,forward);
-const speed=running?9:5;
-player.position.x-=Math.sin(angle)*speed*dt;
-player.position.z-=Math.cos(angle)*speed*dt;
-player.rotation.y=angle;
-walk+=dt*(running?12:7);
+const targetAngle=Math.atan2(side,forward);
+const turnDelta=Math.atan2(Math.sin(targetAngle-player.rotation.y),Math.cos(targetAngle-player.rotation.y));
+player.rotation.y+=turnDelta*Math.min(1,dt*9);
+angle=targetAngle;
+const speed=(running?9:5)*inputPower;
+player.position.x-=Math.sin(targetAngle)*speed*dt;
+player.position.z-=Math.cos(targetAngle)*speed*dt;
+walk+=dt*(running?12:7)*Math.max(.45,inputPower);
 setHumanMotion(player,running?'run':'walk');
 }else{
 setHumanMotion(player,'idle');
@@ -946,7 +951,7 @@ const target=new THREE.Vector3(
   4.3,
   player.position.z+Math.cos(player.rotation.y)*back
 );
-camera.position.lerp(target,Math.min(1,dt*5));
+camera.position.lerp(target,1-Math.exp(-dt*6));
 camera.lookAt(player.position.x,1.25,player.position.z);
 camera.near=.1;
 camera.far=350;
