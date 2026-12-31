@@ -210,7 +210,9 @@ bamakoSkyLoader.load(
 );
 scene.fog=new THREE.Fog(0x91c4e2,100,250);
 
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);
+const cameraViewHeight=20;
+const cameraAspect=innerWidth/innerHeight;
+const camera=new THREE.OrthographicCamera(-cameraViewHeight*cameraAspect/2,cameraViewHeight*cameraAspect/2,cameraViewHeight/2,-cameraViewHeight/2,.1,400);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -1536,17 +1538,18 @@ if(!inCar&&!insideBusiness){
 }
 
 // CAMERA
-// CAMERA TROISIEME PERSONNE : position fixe derriere et au-dessus du joueur
-const back=6.5;
-const target=new THREE.Vector3(
+// CAMERA 2D ORTHOGRAPHIQUE : suit le personnage depuis l'arrière.
+// Le décor reste en 3D, mais sans perspective de profondeur (style 2.5D).
+const back=10;
+const cameraTarget=new THREE.Vector3(
   player.position.x+Math.sin(player.rotation.y)*back,
-  player.position.y+4.3,
+  player.position.y+8.0,
   player.position.z+Math.cos(player.rotation.y)*back
 );
-camera.position.lerp(target,1-Math.exp(-dt*6));
+camera.position.lerp(cameraTarget,1-Math.exp(-dt*5));
 camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);
 camera.near=.1;
-camera.far=350;
+camera.far=400;
 camera.updateProjectionMatrix();
 
 // VOITURES QUI CIRCULENT EN CONTINU SUR LES AVENUES
@@ -1639,7 +1642,11 @@ document.getElementById('hint').textContent='Moteur 3D chargé ('+moduleSource+'
 window.dispatchEvent(new Event('maligame-ready'));
 
 addEventListener('resize',()=>{
-camera.aspect=innerWidth/innerHeight;
+const aspect=innerWidth/innerHeight;
+camera.left=-cameraViewHeight*aspect/2;
+camera.right=cameraViewHeight*aspect/2;
+camera.top=cameraViewHeight/2;
+camera.bottom=-cameraViewHeight/2;
 camera.updateProjectionMatrix();
 renderer.setSize(innerWidth,innerHeight);
 });
