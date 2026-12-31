@@ -283,42 +283,39 @@ for(let side of [-1,1]){
 // BATIMENTS ET QUARTIERS
 const buildings=[];
 function house(x,z,w,h,d,color){
-  // Architecture arrondie et octogonale : pas de maisons en cubes.
-  const radius=Math.max(w,d)*.43;
-  const wall=new THREE.Mesh(
-    new THREE.CylinderGeometry(radius*.94,radius,h,8,1),
-    material(color)
-  );
-  wall.position.set(x,h/2,z);
-  wall.castShadow=true; wall.receiveShadow=true;
-  scene.add(wall); buildings.push(wall);
-
-  const roof=new THREE.Mesh(
-    new THREE.CylinderGeometry(radius*1.08,radius*1.08,.35,8),
-    material(0x80543a)
-  );
-  roof.position.set(x,h+.16,z); roof.castShadow=true; scene.add(roof);
-
-  const door=new THREE.Mesh(
-    new THREE.CylinderGeometry(.58,.58,1.9,12),
-    material(0x49301e)
-  );
-  door.scale.set(.72,1,.16);
-  door.position.set(x, .95, z+radius*.91);
-  scene.add(door);
-
-  for(let side=0;side<4;side++){
-    const a=side*Math.PI/2;
-    const win=new THREE.Mesh(
-      new THREE.CircleGeometry(.42,16),
-      material(0x6b9cae)
-    );
-    win.position.set(x+Math.sin(a)*radius*.96, h*.58, z+Math.cos(a)*radius*.96);
-    win.rotation.y=a;
-    scene.add(win);
+  // Petites maisons de quartier de Bamako : murs en banco, toit plat et cour.
+  const g=new THREE.Group();
+  const width=Math.min(7.2,Math.max(5.2,w*.72));
+  const depth=Math.min(6.4,Math.max(4.8,d*.72));
+  const height=Math.min(4.25,Math.max(3.1,h*.48));
+  const wallMat=material(color);
+  const trim=material(0xe8d7b5);
+  const dark=material(0x49301f);
+  const glass=new THREE.MeshStandardMaterial({color:0x47788a,roughness:.35,metalness:.08});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),wallMat);
+  body.position.y=height/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(width+.28,.22,depth+.28),trim);
+  roof.position.y=height+.08;roof.castShadow=true;g.add(roof);
+  const parapet=new THREE.Mesh(new THREE.BoxGeometry(width+.12,.32,.22),wallMat);
+  parapet.position.set(0,height+.32,-depth/2+.08);g.add(parapet);
+  // Porte et deux fenêtres sur la façade.
+  const door=new THREE.Mesh(new THREE.BoxGeometry(.82,1.85,.12),dark);
+  door.position.set(0,.93,depth/2+.065);g.add(door);
+  const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(1.02,2.02,.08),trim);
+  doorFrame.position.set(0,1.01,depth/2+.02);g.add(doorFrame);
+  for(const side of [-1,1]){
+    const win=new THREE.Mesh(new THREE.BoxGeometry(.82,.72,.09),glass);
+    win.position.set(side*width*.31,height*.62,depth/2+.06);g.add(win);
+    const frame=new THREE.Mesh(new THREE.BoxGeometry(.98,.88,.08),trim);
+    frame.position.set(side*width*.31,height*.62,depth/2+.025);g.add(frame);
+    const divider=new THREE.Mesh(new THREE.BoxGeometry(.045,.72,.04),trim);
+    divider.position.set(side*width*.31,height*.62,depth/2+.11);g.add(divider);
   }
+  // Petite avancée d'ombre au-dessus de la porte.
+  const shade=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,.65),material(0x80543a));
+  shade.position.set(0,2.12,depth/2+.28);g.add(shade);
+  g.position.set(x,0,z);scene.add(g);buildings.push(body);
 }
-
 // QUARTIERS RESIDENTIELS
 for(let x=-90;x<=90;x+=19){
 for(let z=-65;z<=65;z+=19){
@@ -333,6 +330,48 @@ z+(Math.random()-.5)*3,
 );
 }
 }
+
+// MAISON DU JOUEUR : petite villa de Bamako avec cour fermée et portail.
+function playerHome(x,z){
+  const g=new THREE.Group();
+  const wall=material(0xd4b58a),cream=material(0xf0dfbf),dark=material(0x49301f);
+  const glass=new THREE.MeshStandardMaterial({color:0x47798d,roughness:.3});
+  const base=new THREE.Mesh(new THREE.BoxGeometry(7.2,3.6,6.2),wall);
+  base.position.set(0,1.8,0);base.castShadow=true;base.receiveShadow=true;g.add(base);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(7.55,.28,6.55),cream);
+  roof.position.y=3.68;g.add(roof);
+  const front=new THREE.Mesh(new THREE.BoxGeometry(1.05,2.05,.14),dark);
+  front.position.set(0,1.03,3.12);g.add(front);
+  for(const side of [-1,1]){
+    const win=new THREE.Mesh(new THREE.BoxGeometry(1.05,.85,.1),glass);
+    win.position.set(side*2.1,2.05,3.13);g.add(win);
+    const frame=new THREE.Mesh(new THREE.BoxGeometry(1.2,1,.08),cream);
+    frame.position.set(side*2.1,2.05,3.1);g.add(frame);
+  }
+  const porch=new THREE.Mesh(new THREE.BoxGeometry(2.1,.14,1.15),material(0x80543a));
+  porch.position.set(0,2.45,3.55);g.add(porch);
+  // Cour, murs bas et portail métallique.
+  for(const side of [-1,1]){
+    const fence=new THREE.Mesh(new THREE.BoxGeometry(.22,1.15,10),cream);
+    fence.position.set(side*5, .58, 1);g.add(fence);
+  }
+  const backFence=new THREE.Mesh(new THREE.BoxGeometry(10,.95,.22),cream);
+  backFence.position.set(0,.48,-4);g.add(backFence);
+  const gate=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.35,.14),dark);
+  gate.position.set(0,.68,5.05);g.add(gate);
+  for(let x=-.8;x<=.81;x+=.4){
+    const bar=new THREE.Mesh(new THREE.BoxGeometry(.045,1.28,.05),cream);
+    bar.position.set(x,.68,4.96);g.add(bar);
+  }
+  // Petite plaque au-dessus du portail.
+  const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;
+  const c=signCanvas.getContext('2d');c.fillStyle='#174d3b';c.fillRect(0,0,512,128);
+  c.fillStyle='#fff0c7';c.font='bold 62px Arial';c.textAlign='center';c.fillText('MA MAISON',256,86);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.62),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas)}));
+  sign.position.set(0,2.05,5.12);g.add(sign);
+  g.position.set(x,0,z);scene.add(g);
+}
+playerHome(13,20);
 
 // GRAND MARCHE
 house(25,-35,18,9,15,0xd7a65e);
@@ -501,22 +540,53 @@ streetSign(-9,-14,'CENTRE-VILLE');
 streetSign(9,42,'BAMAKO');
 
 // PALMIERS
+// PALMIERS PLUS NATURELS : tronc segmenté, couronne et palmes courbées.
 function palm(x,z){
-  const trunk=new THREE.Mesh(
-    new THREE.CylinderGeometry(.18,.3,5,10),material(0x76502d));
-  trunk.position.set(x,2.5,z); scene.add(trunk);
-  for(let i=0;i<8;i++){
-    const leaf=new THREE.Mesh(
-      new THREE.ConeGeometry(.48,3.6,7),material(0x27723b));
-    leaf.position.set(x,5.2,z);
-    leaf.rotation.z=Math.PI/2.5;
-    leaf.rotation.y=i*Math.PI/4;
-    leaf.scale.set(.65,1.5,.65);
-    scene.add(leaf);
+  const tree=new THREE.Group();
+  const bark=new THREE.MeshStandardMaterial({color:0x765033,roughness:1});
+  const greenA=new THREE.MeshStandardMaterial({color:0x28733c,roughness:.9,side:THREE.DoubleSide});
+  const greenB=new THREE.MeshStandardMaterial({color:0x3d914b,roughness:.92,side:THREE.DoubleSide});
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.19,.34,5.2,12,5),bark);
+  trunk.position.y=2.6;trunk.castShadow=true;tree.add(trunk);
+  // Anneaux visibles sur le tronc du palmier.
+  for(let j=0;j<10;j++){
+    const band=new THREE.Mesh(new THREE.TorusGeometry(.2+j*.009,.025,5,14),bark);
+    band.rotation.x=Math.PI/2;band.position.y=.45+j*.43;tree.add(band);
   }
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(.34,12,9),greenB);
+  crown.position.y=5.18;tree.add(crown);
+  for(let i=0;i<9;i++){
+    const a=i*Math.PI*2/9+Math.random()*.12;
+    const length=3.1+Math.random()*.65;
+    const start=new THREE.Vector3(0,5.18,0);
+    const mid=new THREE.Vector3(Math.cos(a)*length*.48,5.18+.48,Math.sin(a)*length*.48);
+    const end=new THREE.Vector3(Math.cos(a)*length,4.65+Math.random()*.25,Math.sin(a)*length);
+    const curve=new THREE.CatmullRomCurve3([start,mid,end]);
+    const stem=new THREE.Mesh(new THREE.TubeGeometry(curve,12,.045,5,false),greenB);
+    stem.castShadow=true;tree.add(stem);
+    // Folioles étroites de chaque côté de la nervure.
+    for(let k=1;k<=8;k++){
+      const t=k/9;
+      const p=curve.getPoint(t);
+      const tangent=curve.getTangent(t);
+      for(const side of [-1,1]){
+        const lateral=new THREE.Vector3(-Math.sin(a)*side,0,Math.cos(a)*side);
+        const tip=p.clone().add(lateral.multiplyScalar(.42*(1-t*.45))).add(tangent.clone().multiplyScalar(.18));
+        const leaf=new THREE.Mesh(new THREE.ConeGeometry(.075,.58,4),i%2?greenA:greenB);
+        leaf.position.copy(p).lerp(tip,.5);
+        leaf.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tip.clone().sub(p).normalize());
+        leaf.scale.set(1,1,.38);tree.add(leaf);
+      }
+    }
+  }
+  tree.position.set(x,0,z);tree.rotation.y=Math.random()*Math.PI*2;
+  tree.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+  scene.add(tree);
 }
-for(let i=0;i<35;i++){
-palm(-100+Math.random()*200,-70+Math.random()*140);
+for(let i=0;i<24;i++){
+  let x=-100+Math.random()*200,z=-70+Math.random()*140;
+  if(Math.abs(x)<9||Math.abs(z)<9){x+=x<0?-13:13;z+=z<0?-12:12;}
+  palm(x,z);
 }
 
 // PERSONNAGES HUMAIN 3D AVEC SQUELETTE ET ANIMATIONS GLB
