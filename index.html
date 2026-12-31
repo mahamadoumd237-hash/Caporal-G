@@ -209,11 +209,38 @@ function surfaceHeight(x,z){
   return 0; // terrain naturel
 }
 
-// LIGNES ROUTIERES
-for(let i=-100;i<=100;i+=8){
-const a=new THREE.Mesh(
-new THREE.BoxGeometry(.15,.03,2.5),material(0xe8dfb0));
-a.position.set(0,.16,i);scene.add(a);
+// MARQUAGES ROUTIERS : lignes centrales discontinues sur les avenues.
+const lanePaint=material(0xe8dfb0);
+for(let roadX=-100;roadX<=100;roadX+=25){
+  for(let z=-112;z<=112;z+=9){
+    // Laisser les carrefours libres pour les passages piétons.
+    if(Math.abs(z-Math.round(z/25)*25)<6)continue;
+    const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,2.9),lanePaint);
+    dash.position.set(roadX,.16,z);
+    scene.add(dash);
+  }
+}
+for(let roadZ=-100;roadZ<=100;roadZ+=25){
+  for(let x=-112;x<=112;x+=9){
+    if(Math.abs(x-Math.round(x/25)*25)<6)continue;
+    const dash=new THREE.Mesh(new THREE.BoxGeometry(2.9,.025,.16),lanePaint);
+    dash.position.set(x,.16,roadZ);
+    scene.add(dash);
+  }
+}
+// Lignes d'arrêt blanches avant les grands carrefours.
+const stopPaint=material(0xf0eee5);
+for(let roadX=-100;roadX<=100;roadX+=25){
+  for(let roadZ=-100;roadZ<=100;roadZ+=25){
+    for(const side of [-1,1]){
+      const stopV=new THREE.Mesh(new THREE.BoxGeometry(7.2,.035,.22),stopPaint);
+      stopV.position.set(roadX,.17,roadZ+side*6.1);
+      scene.add(stopV);
+      const stopH=new THREE.Mesh(new THREE.BoxGeometry(.22,.035,7.2),stopPaint);
+      stopH.position.set(roadX+side*6.1,.17,roadZ);
+      scene.add(stopH);
+    }
+  }
 }
 
 
