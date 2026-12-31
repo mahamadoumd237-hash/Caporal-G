@@ -152,11 +152,27 @@ Explore Bamako, conduis les véhicules et accomplis tes missions.</p>
   });
 })();
 </script>
+<script>
+window.addEventListener('error',function(e){
+  const hint=document.getElementById('hint');
+  if(hint && !window.__maligameReady){
+    hint.style.display='block';
+    hint.textContent='Erreur du moteur 3D : '+(e.message||'chargement impossible')+'. Vérifie Internet puis recharge.';
+  }
+});
+window.addEventListener('unhandledrejection',function(e){
+  const hint=document.getElementById('hint');
+  if(hint && !window.__maligameReady){
+    hint.style.display='block';
+    hint.textContent='Erreur de chargement 3D : '+String(e.reason||'connexion impossible').slice(0,110);
+  }
+});
+</script>
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
   }
 }
 </script>
@@ -1495,6 +1511,7 @@ window.addEventListener('maligame-play',()=>{
 active=true;
 document.getElementById('hint').textContent='Bamako est prêt — utilise le joystick pour avancer';
 });
+window.__maligameReady=true;
 window.dispatchEvent(new Event('maligame-ready'));
 
 addEventListener('resize',()=>{
