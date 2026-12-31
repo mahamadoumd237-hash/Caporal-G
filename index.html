@@ -17,8 +17,8 @@ canvas{display:block}
 #mission{position:absolute;top:85px;left:10px;font-size:12px;line-height:1.5}
 #map{position:absolute;right:10px;top:82px;width:105px;height:105px;border:2px solid white;border-radius:8px}
 #controls{position:absolute;bottom:16px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end}
-#joy{width:125px;height:125px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#ffffff20 0 34%,#142b3a99 35% 100%);border:2px solid #ffffff9c;position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 0 7px #ffffff12,0 6px 18px #0007} #joy:before{content:'';position:absolute;inset:17%;border:1px dashed #ffffff55;border-radius:50%;pointer-events:none} #joy:after{content:'▲';position:absolute;top:7px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffff99;pointer-events:none}
-#stick{position:absolute;left:34px;top:34px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffffff 0%,#dce8ed 22%,#8da5b2 58%,#344b59 100%);border:2px solid #f5fbff;box-shadow:0 5px 12px #0009,inset 0 2px 4px #ffffffaa;pointer-events:none} #stick:after{content:'';position:absolute;inset:9px;border:1px solid #ffffff88;border-radius:50%;box-shadow:inset 0 1px 3px #0004}
+#joy{width:155px;height:155px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#ffffff20 0 34%,#142b3a99 35% 100%);border:2px solid #ffffff9c;position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 0 7px #ffffff12,0 6px 18px #0007} #joy:before{content:'';position:absolute;inset:17%;border:1px dashed #ffffff55;border-radius:50%;pointer-events:none} #joy:after{content:'▲';position:absolute;top:7px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffff99;pointer-events:none}
+#stick{position:absolute;left:45px;top:45px;width:65px;height:65px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffffff 0%,#dce8ed 22%,#8da5b2 58%,#344b59 100%);border:2px solid #f5fbff;box-shadow:0 5px 12px #0009,inset 0 2px 4px #ffffffaa;pointer-events:none} #stick:after{content:'';position:absolute;inset:9px;border:1px solid #ffffff88;border-radius:50%;box-shadow:inset 0 1px 3px #0004}
 .buttons{display:flex;gap:9px;pointer-events:auto;align-items:end}
 button{width:58px;height:58px;border-radius:50%;background:#172838e8;color:white;border:2px solid white;font-weight:bold;font-size:10px}
 #action{width:68px;height:68px;background:#b77822}
@@ -63,8 +63,8 @@ button:active{transform:scale(.92);filter:brightness(1.2)}
   #speedHud{top:6px;right:100px;min-width:92px}
   #speedHud strong{font-size:18px}
   #controls{bottom:7px;left:10px;right:10px}
-  #joy{width:92px;height:92px}
-  #stick{left:24px;top:24px;width:40px;height:40px}
+  #joy{width:118px;height:118px}
+  #stick{left:35px;top:35px;width:48px;height:48px}
   button{width:48px;height:48px;font-size:9px}
   #action{width:56px;height:56px}
   .buttons{gap:7px}
@@ -975,6 +975,7 @@ const joy=document.getElementById('joy');
 const stick=document.getElementById('stick');
 
 let joyOn=false;
+let joyTargetX=0,joyTargetY=0;
 function moveJoy(e){
 const r=joy.getBoundingClientRect();
 const s=stick.getBoundingClientRect();
@@ -986,14 +987,17 @@ if(len>radius){x=x/len*radius;y=y/len*radius}
 const baseX=(r.width-s.width)/2,baseY=(r.height-s.height)/2;
 stick.style.left=(baseX+x)+'px';
 stick.style.top=(baseY+y)+'px';
-mx=x/radius;my=y/radius;
+joyTargetX=x/radius;joyTargetY=y/radius;
+// Petite zone morte au centre pour éviter les mouvements involontaires.
+const magnitude=Math.hypot(joyTargetX,joyTargetY);
+if(magnitude<.09){joyTargetX=0;joyTargetY=0;}
 }
 joy.onpointerdown=e=>{
 joyOn=true;joy.setPointerCapture(e.pointerId);moveJoy(e);
 };
 joy.onpointermove=e=>{if(joyOn)moveJoy(e)};
 function stopJoy(){
-joyOn=false;mx=my=0;
+joyOn=false;joyTargetX=joyTargetY=0;
 const r=joy.getBoundingClientRect(),s=stick.getBoundingClientRect();
 stick.style.left=((r.width-s.width)/2)+'px';
 stick.style.top=((r.height-s.height)/2)+'px';
@@ -1041,6 +1045,10 @@ document.getElementById('action').onclick=action;
 
 // ANIMATION
 function update(dt){
+// Lissage progressif des commandes tactiles pour des déplacements plus fluides.
+const joystickSmoothing=1-Math.exp(-dt*16);
+mx+=(joyTargetX-mx)*joystickSmoothing;
+my+=(joyTargetY-my)*joystickSmoothing;
 let forward=-(my||((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0));
 let side=(-mx||((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0));
 
