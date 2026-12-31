@@ -497,6 +497,29 @@ function attachFallbackHuman(root){
   nose.scale.set(.75,1,.8);nose.position.set(0,1.88,-.18);group.add(nose);
   const hair=new THREE.Mesh(new THREE.SphereGeometry(.195,16,10,0,Math.PI*2,0,Math.PI*.48),shoes);
   hair.position.set(0,1.96,0);group.add(hair);
+  // Traits du visage : yeux, pupilles, sourcils, oreilles et bouche.
+  const eyeWhite=new THREE.MeshStandardMaterial({color:0xf4eee3,roughness:.5});
+  const eyeDark=new THREE.MeshStandardMaterial({color:0x211a16,roughness:.4});
+  const eyes=new THREE.Group();
+  for(const side of [-1,1]){
+    const ear=new THREE.Mesh(new THREE.SphereGeometry(.052,12,10),skin);
+    ear.position.set(side*.19,1.91,0);group.add(ear);
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,12,10),eyeWhite);
+    eye.scale.set(1,1,.45);eye.position.set(side*.073,1.94,-.163);eyes.add(eye);
+    const pupil=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),eyeDark);
+    pupil.position.set(side*.073,1.94,-.181);eyes.add(pupil);
+    const brow=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.025),shoes);
+    brow.position.set(side*.073,1.99,-.16);group.add(brow);
+  }
+  const mouth=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.018),eyeDark);
+  mouth.position.set(0,1.81,-.181);group.add(mouth);group.add(eyes);
+  // Col et poche de chemise pour mieux définir la silhouette.
+  const collar=new THREE.Mesh(new THREE.CylinderGeometry(.115,.14,.09,12),shirt);
+  collar.position.y=1.57;group.add(collar);
+  const pocket=new THREE.Mesh(new THREE.BoxGeometry(.105,.13,.025),material(0xb58b24));
+  pocket.position.set(.18,1.31,-.29);group.add(pocket);
+  const belt=new THREE.Mesh(new THREE.TorusGeometry(.245,.035,6,20),material(0x17191c));
+  belt.rotation.x=Math.PI/2;belt.position.y=.98;group.add(belt);
   const leftArm=new THREE.Group(),rightArm=new THREE.Group();
   leftArm.position.set(-.38,1.43,0);rightArm.position.set(.38,1.43,0);
   group.add(leftArm,rightArm);
