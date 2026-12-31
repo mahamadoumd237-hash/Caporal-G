@@ -270,6 +270,8 @@ function makePerson(){
   root.userData={kind:'human', actions:{}, currentAction:null, mixer:null};
   scene.add(root);
   humanRoots.push(root);
+  // Personnage humain visible immédiatement, sans attendre le modèle distant.
+  attachFallbackHuman(root);
   return root;
 }
 function attachFallbackHuman(root){
@@ -668,7 +670,7 @@ animate();
 
 window.addEventListener('maligame-play',()=>{
 active=true;
-document.getElementById('hint').textContent='Chargement des modèles 3D…';
+document.getElementById('hint').textContent='Bamako est prêt — utilise le joystick pour avancer';
 });
 window.dispatchEvent(new Event('maligame-ready'));
 
