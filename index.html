@@ -881,6 +881,14 @@ function attachHuman(root){
   animationMixers.push(mixer);
 }
 function setHumanMotion(root,motion){
+  if(root.userData.localAvatarArms){
+    const t=clock.elapsedTime,active=motion!=='idle';
+    const swing=active?Math.sin(t*(motion==='run'?12:7))*(motion==='run'?.62:.34):0;
+    root.userData.localAvatarArms[0].rotation.x=swing;
+    root.userData.localAvatarArms[1].rotation.x=-swing;
+    root.userData.localAvatarLegs[0].rotation.x=-swing*.85;
+    root.userData.localAvatarLegs[1].rotation.x=swing*.85;
+  }
   if(root.userData.fallbackLimbs){
     const t=clock.elapsedTime;
     const active=motion!=='idle';
