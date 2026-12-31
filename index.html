@@ -363,10 +363,10 @@ function setHumanMotion(root,motion){
 gltfLoader.load(
   'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb',
   gltf=>{
+    // On garde le personnage humain intégré, visible sans dépendre du modèle distant.
     humanTemplate=gltf.scene;
     humanClips=gltf.animations||[];
-    humanRoots.forEach(attachHuman);
-    document.getElementById('hint').textContent='Personnage humain 3D chargé';
+    document.getElementById('hint').textContent='Personnages prêts';
   },
   undefined,
   error=>{
