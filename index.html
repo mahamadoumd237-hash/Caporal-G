@@ -171,8 +171,8 @@ window.addEventListener('unhandledrejection',function(e){
 <script type="importmap">
 {
   "imports": {
-    "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   }
 }
 </script>
@@ -185,7 +185,7 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91c4e2);
 const bamakoSkyLoader=new THREE.TextureLoader();
 bamakoSkyLoader.load(
-  'https://raw.githubusercontent.com/mahamadoumd237-hash/Caporal-G/main/assets/bamako-panorama.svg',
+  'https://cdn.jsdelivr.net/gh/mahamadoumd237-hash/Caporal-G@main/assets/bamako-panorama.svg',
   texture=>{
     texture.colorSpace=THREE.SRGBColorSpace;
     texture.mapping=THREE.EquirectangularReflectionMapping;
