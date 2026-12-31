@@ -58,6 +58,25 @@ Explore Bamako, conduis les véhicules et accomplis tes missions.</p>
 </div>
 </div>
 
+<script>
+(function(){
+  const start=document.getElementById('start');
+  const play=document.getElementById('play');
+  const hint=document.getElementById('hint');
+  let moduleReady=false;
+  window.addEventListener('maligame-ready',function(){moduleReady=true;});
+  play.addEventListener('click',function(){
+    start.style.display='none';
+    window.dispatchEvent(new Event('maligame-play'));
+    setTimeout(function(){
+      if(!moduleReady){
+        hint.textContent='Le moteur 3D ne se charge pas. Recharge la page avec Internet.';
+        hint.style.display='block';
+      }
+    },5000);
+  });
+})();
+</script>
 <script type="importmap">
 {
   "imports": {
@@ -588,11 +607,11 @@ renderer.render(scene,camera);
 }
 animate();
 
-document.getElementById('play').onclick=()=>{
+window.addEventListener('maligame-play',()=>{
 active=true;
-document.getElementById('start').style.display='none';
 document.getElementById('hint').textContent='Chargement des modèles 3D…';
-};
+});
+window.dispatchEvent(new Event('maligame-ready'));
 
 addEventListener('resize',()=>{
 camera.aspect=innerWidth/innerHeight;
