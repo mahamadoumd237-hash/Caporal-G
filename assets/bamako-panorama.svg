@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#268bd2"/><stop offset=".72" stop-color="#b9e2f5"/><stop offset="1" stop-color="#f4d5a2"/></linearGradient>
+ <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#b68a55"/><stop offset="1" stop-color="#765338"/></linearGradient>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#e8c99b"/><stop offset="1" stop-color="#a8784e"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<g fill="#fff" opacity=".45"><ellipse cx="260" cy="155" rx="130" ry="25"/><ellipse cx="340" cy="140" rx="90" ry="30"/><ellipse cx="1120" cy="190" rx="150" ry="24"/><ellipse cx="1210" cy="174" rx="85" ry="30"/></g>
+<path d="M0 565 Q190 490 350 535 T700 500 Q920 430 1110 510 T1600 500 V900 H0Z" fill="#8e795a"/>
+<path d="M0 590 Q250 510 480 565 Q760 470 980 550 Q1260 490 1600 560 V900 H0Z" fill="url(#ground)"/>
+<g fill="#d5a66e" stroke="#805d42" stroke-width="5">
+<path d="M0 470h170v180H0z"/><path d="M180 420h160v230H180z"/><path d="M350 455h130v195H350z"/><path d="M490 390h180v260H490z"/><path d="M690 440h150v210H690z"/><path d="M870 405h180v245H870z"/><path d="M1080 440h150v210h-150z"/><path d="M1250 385h170v265h-170z"/><path d="M1440 455h160v195h-160z"/>
+</g>
+<g fill="#31536a"><path d="M25 510h28v45H25zM80 510h28v45H80zM210 460h30v50h-30zM275 460h30v50h-30zM520 430h35v55h-35zM590 430h35v55h-35zM900 445h32v55h-32zM970 445h32v55h-32zM1280 425h32v55h-32zM1350 425h32v55h-32z"/></g>
+<g fill="#f0d9b4"><path d="M560 650v-90h65v90zM930 650v-85h65v85zM1300 650v-90h70v90z"/></g>
+<g fill="#347447"><circle cx="130" cy="480" r="78"/><circle cx="1430" cy="470" r="90"/><circle cx="760" cy="500" r="58"/><circle cx="1040" cy="500" r="68"/></g>
+<g fill="#65482f"><path d="M120 500h18v150h-18zM1420 490h20v160h-20zM752 510h15v140h-15zM1032 520h16v130h-16z"/></g>
+<path d="M0 760 Q400 700 800 760 T1600 745 V900 H0Z" fill="#5d5143" opacity=".8"/>
+<g stroke="#f6e3bf" stroke-width="8" opacity=".75"><path d="M0 770h1600"/></g>
+</svg>
