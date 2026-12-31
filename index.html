@@ -571,6 +571,34 @@ let inCar=false,car=null;
 let money=500,missionDone=false;
 let angle=0,walk=0;
 let mx=0,my=0,running=false;
+// CIRCULATION AUTOMATIQUE DANS LES AVENUES DE BAMAKO
+const trafficCars=[];
+function makeTrafficCar(x,z,color,speed){
+  const car=new THREE.Group();
+  const paint=new THREE.MeshStandardMaterial({color,metalness:.18,roughness:.42});
+  const glass=new THREE.MeshStandardMaterial({color:0x91bac8,metalness:.2,roughness:.25});
+  const tire=material(0x17191c);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.75,.62,3.25),paint);
+  body.position.y=.72;body.castShadow=true;car.add(body);
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.42,.62,1.65),glass);
+  cabin.position.set(0,1.28,-.12);car.add(cabin);
+  const hood=new THREE.Mesh(new THREE.BoxGeometry(1.62,.18,.72),paint);
+  hood.position.set(0,1.04,-1.12);car.add(hood);
+  for(const side of [-1,1]){
+    for(const zz of [-1.05,1.05]){
+      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,16),tire);
+      wheel.rotation.z=Math.PI/2;wheel.position.set(side*.88,.38,zz);car.add(wheel);
+    }
+    const lamp=new THREE.Mesh(new THREE.BoxGeometry(.28,.18,.08),new THREE.MeshBasicMaterial({color:0xfff0bd}));
+    lamp.position.set(side*.53,.78,-1.66);car.add(lamp);
+    const rear=new THREE.Mesh(new THREE.BoxGeometry(.28,.18,.08),new THREE.MeshBasicMaterial({color:0xd52c25}));
+    rear.position.set(side*.53,.78,1.66);car.add(rear);
+  }
+  car.position.set(x,0,z);scene.add(car);
+  trafficCars.push({mesh:car,speed});
+}
+[[-50,-80,0xc94c3c,5.5],[-50,35,0xe5e0d3,4.7],[-25,-25,0x245b9a,6.2],[-25,90,0xd6a52d,5.1],[25,-100,0xeeeeee,5.8],[25,10,0x26734c,4.9],[50,-55,0x6d536f,6.4],[50,75,0xb8b8b8,5.3]].forEach(v=>makeTrafficCar(v[0],v[1],v[2],v[3]));
+
 const clock=new THREE.Clock();
 const joy=document.getElementById('joy');
 const stick=document.getElementById('stick');
@@ -677,6 +705,12 @@ camera.lookAt(player.position.x,1.25,player.position.z);
 camera.near=.1;
 camera.far=350;
 camera.updateProjectionMatrix();
+
+// VOITURES QUI CIRCULENT EN CONTINU SUR LES AVENUES
+trafficCars.forEach(v=>{
+  v.mesh.position.z+=v.speed*dt;
+  if(v.mesh.position.z>118)v.mesh.position.z=-118;
+});
 
 // PIETONS
 pedestrians.forEach((p,i)=>{
