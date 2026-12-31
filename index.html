@@ -315,6 +315,7 @@ for(let side of [-1,1]){
 
 // BATIMENTS ET QUARTIERS
 const buildings=[];
+const residentialHomes=[];
 // Zones solides : aucun personnage ne peut entrer dans les murs.
 function blockedAt(x,z,radius=.55){
   return buildings.some(b=>x+radius>b.x-b.halfW&&x-radius<b.x+b.halfW&&z+radius>b.z-b.halfD&&z-radius<b.z+b.halfD);
@@ -357,6 +358,7 @@ function house(x,z,w,h,d,color){
   const shade=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,.65),material(0x80543a));
   shade.position.set(0,2.12,depth/2+.28);g.add(shade);
   g.position.set(x,0,z);scene.add(g);buildings.push({x,z,halfW:width/2+.18,halfD:depth/2+.18});
+  residentialHomes.push({name:'MAISON DE QUARTIER',type:'home',x,z,frontDepth:depth,color:0xb98b59,desc:'Bienvenue dans cette maison.'});
 }
 // QUARTIERS RESIDENTIELS
 for(let x=-90;x<=90;x+=19){
@@ -415,6 +417,7 @@ function playerHome(x,z){
   buildings.push({x,z,halfW:3.75,halfD:3.25});
 }
 playerHome(13,20);
+residentialHomes.push({name:'MA MAISON',type:'home',x:13,z:20,frontDepth:6.2,color:0xd4b58a,desc:'Bienvenue chez toi.'});
 
 // GRAND MARCHE
 house(25,-35,18,9,15,0xd7a65e);
@@ -436,6 +439,19 @@ for(let i=0;i<10;i++){
   scene.add(awning);
 }
 
+
+
+// ENSEIGNES HORIZONTALES SUR LES TOITS
+function addRoofName(group,label,width,y,z=0){
+ const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#153b30';ctx.fillRect(0,0,768,192);
+ ctx.strokeStyle='#f2d18a';ctx.lineWidth=12;ctx.strokeRect(8,8,752,176);
+ ctx.fillStyle='#fff1cf';ctx.font='bold 68px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(String(label).toUpperCase(),384,98,690);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+ const board=new THREE.Mesh(new THREE.PlaneGeometry(width,Math.max(1.15,width*.22)),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+ board.rotation.x=-Math.PI/2;board.position.set(0,y,z);group.add(board);
+}
 
 // BATIMENTS URBAINS DETAILLES : boutiques, bureaux et façades de Bamako
 function urbanBuilding(x,z,w,h,d,baseColor,signText){
@@ -479,6 +495,7 @@ function urbanBuilding(x,z,w,h,d,baseColor,signText){
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(w*.82,.72),new THREE.MeshBasicMaterial({map:texture}));
   sign.position.set(0,3.18,d/2+.11);g.add(sign);
+  addRoofName(g,signText,Math.min(w*.86,9),h+.18,-d*.08);
   g.position.set(x,0,z);scene.add(g);
   buildings.push({x,z,halfW:w/2+.35,halfD:d/2+.35});
 }
@@ -1090,6 +1107,15 @@ function makeBusinessInterior(b){
   }else if(b.type==='garage'){
     const lift=new THREE.Mesh(new THREE.BoxGeometry(5,.25,7),material(0x555b60));
     lift.position.set(0,.25,2);room.add(lift);
+  }else if(b.type==='home'){
+    const sofa=new THREE.Mesh(new THREE.BoxGeometry(4,.85,1.2),material(0x80543a));
+    sofa.position.set(0,.58,2.6);room.add(sofa);
+    const table=new THREE.Mesh(new THREE.BoxGeometry(2,.18,1.2),material(0x70452b));
+    table.position.set(0,.72,-.2);room.add(table);
+    const rug=new THREE.Mesh(new THREE.BoxGeometry(5,.035,3),material(0x9b684e));
+    rug.position.set(0,.15,1);room.add(rug);
+    const bed=new THREE.Mesh(new THREE.BoxGeometry(3.2,.65,4),material(0xd8d0bf));
+    bed.position.set(-5,.48,-1.8);room.add(bed);
   }else{
     for(let i=0;i<5;i++){
       const rack=new THREE.Mesh(new THREE.BoxGeometry(.8,2.4,.8),material(0x99734a));
@@ -1120,15 +1146,18 @@ function makeBusinessExterior(b){
   ctx.fillStyle='#ffd43b';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText(b.name,256,83);
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(8,.95),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(canvas)}));
   sign.position.set(0,4.15,4.14);g.add(sign);
+  addRoofName(g,b.name,9,5.72,0);
   g.position.set(b.x,0,b.z);scene.add(g);
   makeBusinessInterior(b);
 }
 businesses.forEach(makeBusinessExterior);
+residentialHomes.forEach(h=>makeBusinessInterior(h));
 function showBusinessPanel(b){
   const panel=document.getElementById('businessPanel');
   document.getElementById('businessTitle').textContent=b.name;
   document.getElementById('businessText').textContent=b.desc+' Prix : '+businessPrice(b)+' FCFA.';
   document.getElementById('businessBuy').textContent=businessButton(b);
+  document.getElementById('businessBuy').style.display=b.type==='home'?'none':'block';
   panel.style.display='block';
 }
 function businessPrice(b){
@@ -1138,7 +1167,7 @@ function businessButton(b){
   return ({salon:'Se faire coiffer',restaurant:'Acheter un repas',shop:'Acheter une tenue',wash:'Laver la voiture',garage:'Réparer la voiture',hotel:'Se reposer'})[b.type];
 }
 function enterBusiness(b){
-  insideBusiness=b;document.getElementById('businessBuy').disabled=false;player.position.set(0,35.1,4.5);player.rotation.y=Math.PI;
+  insideBusiness=b;document.getElementById('businessBuy').disabled=false;document.getElementById('businessBuy').style.display=b.type==='home'?'none':'block';player.position.set(0,35.1,4.5);player.rotation.y=Math.PI;
   businessInteriors.forEach(room=>room.visible=room===b.interior);
   player.visible=true;inCar=false;car=null;
   showBusinessPanel(b);
@@ -1147,7 +1176,9 @@ function enterBusiness(b){
 function leaveBusiness(){
   if(!insideBusiness)return;
   const b=insideBusiness;insideBusiness=null;
-  b.interior.visible=false;player.position.set(b.x+3.2,.08,b.z+5.5);
+  b.interior.visible=false;
+  player.position.set(b.type==='home'?b.x:b.x+3.2,surfaceHeight(b.x,b.z)+.08,b.type==='home'?b.z+b.frontDepth/2+2.2:b.z+5.5);
+  document.getElementById('businessBuy').style.display='block';
   document.getElementById('businessPanel').style.display='none';
   document.getElementById('hint').textContent='Tu es sorti de '+b.name;
 }
@@ -1297,6 +1328,12 @@ for(const b of businesses){
  if(d<businessDistance){businessDistance=d;nearestBusiness=b;}
 }
 if(nearestBusiness){enterBusiness(nearestBusiness);return;}
+let nearestHome=null,homeDistance=6.2;
+for(const h of residentialHomes){
+ const d=Math.hypot(player.position.x-h.x,player.position.z-(h.z+h.frontDepth/2+1.4));
+ if(d<homeDistance){homeDistance=d;nearestHome=h;}
+}
+if(nearestHome){enterBusiness(nearestHome);return;}
 if(inCar){
 inCar=false;
 player.visible=true;
@@ -1340,8 +1377,10 @@ if(inCar&&car){
 const speed=running?24:15;
 car.userData.speed+=(forward*speed-car.userData.speed)*Math.min(1,dt*3);
 car.rotation.y-=side*dt*1.8;
-car.position.x-=Math.sin(car.rotation.y)*car.userData.speed*dt;
-car.position.z-=Math.cos(car.rotation.y)*car.userData.speed*dt;
+const nextX=car.position.x-Math.sin(car.rotation.y)*car.userData.speed*dt;
+const nextZ=car.position.z-Math.cos(car.rotation.y)*car.userData.speed*dt;
+const asphalt=(x,z)=>Math.abs(x-Math.round(x/25)*25)<=4.25||Math.abs(z-Math.round(z/25)*25)<=4.25;
+if(asphalt(nextX,nextZ)){car.position.x=nextX;car.position.z=nextZ;}else{car.userData.speed=0;}
 car.userData.wheels.forEach(w=>w.rotation.x+=car.userData.speed*dt*2);
 player.position.copy(car.position);
 }else if(moving){
