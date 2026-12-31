@@ -278,7 +278,7 @@ function attachFallbackHuman(root){
   if(root.userData.humanModel)return;
   const group=new THREE.Group();
   const skin=new THREE.MeshStandardMaterial({color:0x8b5738,roughness:.9});
-  const shirt=new THREE.MeshStandardMaterial({color:0x2457a6,roughness:.85});
+  const shirt=new THREE.MeshStandardMaterial({color:0xe0b52b,roughness:.78});
   const trousers=new THREE.MeshStandardMaterial({color:0x252b35,roughness:.9});
   const shoes=new THREE.MeshStandardMaterial({color:0x171717,roughness:.9});
   function capsule(radius,length,mat,x,y,z){
@@ -290,6 +290,8 @@ function attachFallbackHuman(root){
   neck.position.y=1.68;group.add(neck);
   const head=new THREE.Mesh(new THREE.SphereGeometry(.19,20,16),skin);
   head.position.set(0,1.91,0);head.castShadow=true;group.add(head);
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),skin);
+  nose.scale.set(.75,1,.8);nose.position.set(0,1.88,-.18);group.add(nose);
   const hair=new THREE.Mesh(new THREE.SphereGeometry(.195,16,10,0,Math.PI*2,0,Math.PI*.48),shoes);
   hair.position.set(0,1.96,0);group.add(hair);
   const leftArm=new THREE.Group(),rightArm=new THREE.Group();
@@ -379,8 +381,9 @@ gltfLoader.load(
 
 const player=makePerson();
 player.visible=true;
+player.scale.setScalar(1.12);
 player.position.set(0,0,5);
-camera.position.set(0,5.2,13);
+camera.position.set(0,4.6,11.5);
 camera.lookAt(0,1.25,5);
 
 // PIETONS
@@ -606,10 +609,10 @@ player.position.z=THREE.MathUtils.clamp(player.position.z,-110,110);
 
 // CAMERA
 // CAMERA TROISIEME PERSONNE : position fixe derriere et au-dessus du joueur
-const back=8;
+const back=6.5;
 const target=new THREE.Vector3(
   player.position.x+Math.sin(player.rotation.y)*back,
-  5.2,
+  4.3,
   player.position.z+Math.cos(player.rotation.y)*back
 );
 camera.position.lerp(target,Math.min(1,dt*5));
