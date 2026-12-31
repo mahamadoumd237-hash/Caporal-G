@@ -961,10 +961,26 @@ const tagTexture=new THREE.CanvasTexture(tagCanvas);
 const playerTag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTexture,transparent:true,depthTest:false}));
 playerTag.scale.set(2.05,.6,1);playerTag.position.set(0,3.05,0);player.add(playerTag);
 player.position.set(0,surfaceHeight(0,5)+.08,5);
-// Ajouter le personnage principal à la scène 3D pour qu'il soit réellement rendu.
+// Sécuriser le rendu du joueur : visibilité forcée, pas de culling sur ses pièces.
+player.visible=true;
+player.frustumCulled=false;
+player.traverse(part=>{
+  part.visible=true;
+  if(part.isMesh){
+    part.frustumCulled=false;
+    part.castShadow=true;
+    part.renderOrder=2;
+    if(part.material){
+      part.material.visible=true;
+      part.material.depthWrite=true;
+    }
+  }
+});
+// Le joueur est replacé au premier plan de la scène et la caméra le cadre.
 scene.add(player);
-camera.position.set(0,4.6,11.5);
-camera.lookAt(0,1.25,5);
+camera.position.set(0,player.position.y+4.2,player.position.z+7.5);
+camera.lookAt(player.position.x,player.position.y+1.05,player.position.z);
+camera.updateProjectionMatrix();
 
 // PIETONS
 const pedestrians=[];
