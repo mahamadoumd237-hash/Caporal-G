@@ -1079,10 +1079,6 @@ document.getElementById('businessBuy').onclick=()=>{
   if(!insideBusiness)return;
   const b=insideBusiness,price=businessPrice(b);
   if(money<price){document.getElementById('businessText').textContent='Pas assez d’argent. Il te faut '+price+' FCFA.';return;}
-  if((b.type==='wash'||b.type==='garage')&&!car&&!cars.some(c=>c.position.distanceTo(player.position)<8)){
-    document.getElementById('businessText').textContent='Approche une voiture à l’extérieur pour utiliser ce service.';
-    return;
-  }
   money-=price;document.getElementById('money').textContent=money+' FCFA';
   if(b.type==='restaurant'||b.type==='hotel'){
     document.getElementById('health').textContent='100';
