@@ -199,7 +199,7 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91c4e2);
 const bamakoSkyLoader=new THREE.TextureLoader();
 bamakoSkyLoader.load(
-  'https://cdn.jsdelivr.net/gh/mahamadoumd237-hash/Caporal-G@main/assets/bamako-panorama.svg',
+  './assets/bamako-panorama.svg',
   texture=>{
     texture.colorSpace=THREE.SRGBColorSpace;
     texture.mapping=THREE.EquirectangularReflectionMapping;
