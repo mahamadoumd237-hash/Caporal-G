@@ -117,11 +117,25 @@ Explore Bamako, conduis les véhicules et accomplis tes missions.</p>
   window.addEventListener('maligame-ready',function(){moduleReady=true;});
   play.addEventListener('click',function(){
     document.body.classList.add('playing');
-    try {
-      if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
-      if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){});
-    } catch(e) {}
     start.style.display='none';
+    // Le verrouillage paysage doit être demandé après le plein écran.
+    try {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().then(function(){
+          if (screen.orientation && screen.orientation.lock) {
+            return screen.orientation.lock('landscape');
+          }
+        }).catch(function(){
+          hint.textContent='Pour la rotation automatique, ouvre le jeu dans Chrome et autorise le plein écran.';
+        });
+      } else if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(function(){
+          hint.textContent='Ton navigateur ne permet pas le verrouillage automatique. Active la rotation automatique du téléphone.';
+        });
+      }
+    } catch(e) {
+      hint.textContent='Active la rotation automatique du téléphone pour jouer en paysage.';
+    }
     window.dispatchEvent(new Event('maligame-play'));
     setTimeout(function(){
       if(!moduleReady){
