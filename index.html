@@ -74,6 +74,12 @@ button:active{transform:scale(.92);filter:brightness(1.2)}
   body.playing #rotateNotice{display:flex}
 }
 
+
+#businessPanel{display:none;position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,88vw);padding:16px;background:#101c27f2;border:2px solid #ffd43b;border-radius:14px;text-align:center;box-shadow:0 12px 35px #000b;pointer-events:auto}
+#businessPanel h2{margin:0 0 8px;color:#ffd43b;font-size:20px}
+#businessPanel p{font-size:13px;line-height:1.45}
+#businessPanel button{width:100%;height:43px;border-radius:9px;margin-top:7px;background:#246b49;font-size:13px}
+#businessPanel button:last-child{background:#344452}
 </style>
 </head>
 <body>
@@ -953,6 +959,148 @@ function makeMoto(x,z){
 }
 const motos=[makeMoto(12,12),makeMoto(-35,5),makeMoto(55,-20)];
 
+// COMMERCES DE BAMAKO : façades et intérieurs visitables.
+const businesses=[
+  {name:'SALON DE COIFFURE',type:'salon',x:-70,z:88,color:0x287b55,desc:'Choisis une nouvelle coupe.'},
+  {name:'RESTAURANT',type:'restaurant',x:-42,z:88,color:0xc45b32,desc:'Mange un repas pour reprendre des forces.'},
+  {name:'SHOP',type:'shop',x:-14,z:88,color:0x276baf,desc:'Achète une tenue et des accessoires.'},
+  {name:'LAVAGE AUTO',type:'wash',x:14,z:88,color:0x36a5bd,desc:'Fais nettoyer ton véhicule.'},
+  {name:'GARAGE',type:'garage',x:42,z:88,color:0x777777,desc:'Répare ton véhicule.'},
+  {name:'HÔTEL',type:'hotel',x:70,z:88,color:0x9b6bb2,desc:'Repose-toi à l’hôtel.'}
+];
+let insideBusiness=null;
+const businessInteriors=[];
+function makeBusinessInterior(b){
+  const room=new THREE.Group();
+  const floor=new THREE.Mesh(new THREE.BoxGeometry(18,.25,14),material(0xb9a17d));
+  floor.position.y=0;room.add(floor);
+  const wallMat=material(0xe4d5bd),back=new THREE.Mesh(new THREE.BoxGeometry(18,5,.35),wallMat);
+  back.position.set(0,2.5,-7);room.add(back);
+  for(const x of [-9,9]){
+    const side=new THREE.Mesh(new THREE.BoxGeometry(.35,5,14),wallMat);
+    side.position.set(x,2.5,0);room.add(side);
+  }
+  const counter=new THREE.Mesh(new THREE.BoxGeometry(7,1.15,1.15),material(b.color));
+  counter.position.set(0,.7,-3.8);counter.castShadow=true;room.add(counter);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(7.2,.12,1.3),material(0x493a2d));
+  top.position.set(0,1.34,-3.8);room.add(top);
+  // Étagères et mobilier propres à chaque commerce.
+  for(let x of [-6,6]){
+    const shelf=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.7,.65),material(0x79583b));
+    shelf.position.set(x,1.45,-4.8);room.add(shelf);
+    for(let y of [.65,1.35,2.05]){
+      const item=new THREE.Mesh(new THREE.BoxGeometry(.72,.35,.72),material(b.color));
+      item.position.set(x,y,-4.35);room.add(item);
+    }
+  }
+  if(b.type==='salon'){
+    const mirror=new THREE.Mesh(new THREE.BoxGeometry(3,2.2,.12),new THREE.MeshStandardMaterial({color:0x9ccbd5,metalness:.7,roughness:.15}));
+    mirror.position.set(0,2.25,-6.65);room.add(mirror);
+    const chair=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,1.2,16),material(0x242a32));
+    chair.position.set(0,.8,1);room.add(chair);
+  }else if(b.type==='restaurant'||b.type==='hotel'){
+    for(const x of [-4,4]){
+      const table=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.18,16),material(0x70452b));
+      table.position.set(x,.95,2);room.add(table);
+      for(const z of [1.1,2.9]){
+        const seat=new THREE.Mesh(new THREE.BoxGeometry(.8,.85,.8),material(0x354d40));
+        seat.position.set(x,.48,z);room.add(seat);
+      }
+    }
+  }else if(b.type==='wash'){
+    const hose=new THREE.Mesh(new THREE.TorusGeometry(1.5,.08,8,24),material(0x287da1));
+    hose.position.set(0,2.2,2);room.add(hose);
+  }else if(b.type==='garage'){
+    const lift=new THREE.Mesh(new THREE.BoxGeometry(5,.25,7),material(0x555b60));
+    lift.position.set(0,.25,2);room.add(lift);
+  }else{
+    for(let i=0;i<5;i++){
+      const rack=new THREE.Mesh(new THREE.BoxGeometry(.8,2.4,.8),material(0x99734a));
+      rack.position.set(-4+i*2,1.3,2);room.add(rack);
+    }
+  }
+  const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;
+  const ctx=signCanvas.getContext('2d');ctx.fillStyle='#173b31';ctx.fillRect(0,0,512,128);
+  ctx.fillStyle='#fff';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText(b.name,256,82);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(7,.95),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas)}));
+  sign.position.set(0,4.15,-6.78);room.add(sign);
+  room.position.set(0,35,0);room.visible=false;scene.add(room);
+  b.interior=room;
+  businessInteriors.push(room);
+}
+function makeBusinessExterior(b){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(11,5.5,8),material(0xd4b991));
+  body.position.y=2.75;body.castShadow=true;g.add(body);
+  const front=new THREE.Mesh(new THREE.BoxGeometry(10.5,2.1,.16),new THREE.MeshStandardMaterial({color:0x6c9eaa,transparent:true,opacity:.72}));
+  front.position.set(0,1.65,4.08);g.add(front);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.15,.2),material(0x49301f));
+  door.position.set(3.1,1.08,4.12);g.add(door);
+  const awning=new THREE.Mesh(new THREE.BoxGeometry(11,.3,1.3),material(b.color));
+  awning.position.set(0,3.1,4.55);g.add(awning);
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#152c36';ctx.fillRect(0,0,512,128);
+  ctx.fillStyle='#ffd43b';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText(b.name,256,83);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(8,.95),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(canvas)}));
+  sign.position.set(0,4.15,4.14);g.add(sign);
+  g.position.set(b.x,0,b.z);scene.add(g);
+  makeBusinessInterior(b);
+}
+businesses.forEach(makeBusinessExterior);
+function showBusinessPanel(b){
+  const panel=document.getElementById('businessPanel');
+  document.getElementById('businessTitle').textContent=b.name;
+  document.getElementById('businessText').textContent=b.desc+' Prix : '+businessPrice(b)+' FCFA.';
+  document.getElementById('businessBuy').textContent=businessButton(b);
+  panel.style.display='block';
+}
+function businessPrice(b){
+  return ({salon:100,restaurant:150,shop:250,wash:100,garage:200,hotel:120})[b.type];
+}
+function businessButton(b){
+  return ({salon:'Se faire coiffer',restaurant:'Acheter un repas',shop:'Acheter une tenue',wash:'Laver la voiture',garage:'Réparer la voiture',hotel:'Se reposer'})[b.type];
+}
+function enterBusiness(b){
+  insideBusiness=b;document.getElementById('businessBuy').disabled=false;player.position.set(0,35.1,4.5);player.rotation.y=Math.PI;
+  businessInteriors.forEach(room=>room.visible=room===b.interior);
+  player.visible=true;inCar=false;car=null;
+  showBusinessPanel(b);
+  document.getElementById('hint').textContent='Tu es dans : '+b.name;
+}
+function leaveBusiness(){
+  if(!insideBusiness)return;
+  const b=insideBusiness;insideBusiness=null;
+  b.interior.visible=false;player.position.set(b.x+3.2,.08,b.z+5.5);
+  document.getElementById('businessPanel').style.display='none';
+  document.getElementById('hint').textContent='Tu es sorti de '+b.name;
+}
+document.getElementById('businessExit').onclick=leaveBusiness;
+document.getElementById('businessBuy').onclick=()=>{
+  if(!insideBusiness)return;
+  const b=insideBusiness,price=businessPrice(b);
+  if(money<price){document.getElementById('businessText').textContent='Pas assez d’argent. Il te faut '+price+' FCFA.';return;}
+  if((b.type==='wash'||b.type==='garage')&&!car&&!cars.some(c=>c.position.distanceTo(player.position)<8)){
+    document.getElementById('businessText').textContent='Approche une voiture à l’extérieur pour utiliser ce service.';
+    return;
+  }
+  money-=price;document.getElementById('money').textContent=money+' FCFA';
+  if(b.type==='restaurant'||b.type==='hotel'){
+    document.getElementById('health').textContent='100';
+  }
+  if(b.type==='garage'||b.type==='wash'){
+    cars.forEach(c=>{if(c.position.distanceTo(new THREE.Vector3(b.x,0,b.z))<16)c.userData.speed=0;});
+  }
+  if(b.type==='salon')document.getElementById('businessText').textContent='Nouvelle coupe ! Ton personnage est bien coiffé.';
+  else if(b.type==='shop')document.getElementById('businessText').textContent='Nouvelle tenue achetée !';
+  else if(b.type==='restaurant')document.getElementById('businessText').textContent='Bon repas ! Tu as repris des forces.';
+  else if(b.type==='hotel')document.getElementById('businessText').textContent='Tu as bien dormi. Santé restaurée.';
+  else if(b.type==='wash')document.getElementById('businessText').textContent='Voiture lavée !';
+  else document.getElementById('businessText').textContent='Réparation terminée !';
+  document.getElementById('businessBuy').disabled=true;
+  document.getElementById('businessBuy').textContent='Service utilisé';
+};
+
+
 // MISSION
 const marker=new THREE.Mesh(
 new THREE.CylinderGeometry(1.3,1.3,.15,24),
@@ -1069,6 +1217,13 @@ document.getElementById('run').onpointercancel=()=>running=false;
 
 function action(){
 if(!active)return;
+if(insideBusiness){leaveBusiness();return;}
+let nearestBusiness=null,businessDistance=7;
+for(const b of businesses){
+ const d=Math.hypot(player.position.x-(b.x+3.1),player.position.z-(b.z+5.5));
+ if(d<businessDistance){businessDistance=d;nearestBusiness=b;}
+}
+if(nearestBusiness){enterBusiness(nearestBusiness);return;}
 if(inCar){
 inCar=false;
 player.visible=true;
@@ -1131,18 +1286,18 @@ setHumanMotion(player,'idle');
 
 player.position.x=THREE.MathUtils.clamp(player.position.x,-110,110);
 player.position.z=THREE.MathUtils.clamp(player.position.z,-110,110);
-if(!inCar)player.position.y=surfaceHeight(player.position.x,player.position.z)+.08;
+if(!inCar&&!insideBusiness)player.position.y=surfaceHeight(player.position.x,player.position.z)+.08;
 
 // CAMERA
 // CAMERA TROISIEME PERSONNE : position fixe derriere et au-dessus du joueur
 const back=6.5;
 const target=new THREE.Vector3(
   player.position.x+Math.sin(player.rotation.y)*back,
-  4.3,
+  player.position.y+4.3,
   player.position.z+Math.cos(player.rotation.y)*back
 );
 camera.position.lerp(target,1-Math.exp(-dt*6));
-camera.lookAt(player.position.x,1.25,player.position.z);
+camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);
 camera.near=.1;
 camera.far=350;
 camera.updateProjectionMatrix();
