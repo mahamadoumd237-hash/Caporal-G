@@ -188,6 +188,7 @@ bamakoSkyLoader.load(
   'https://raw.githubusercontent.com/mahamadoumd237-hash/Caporal-G/main/assets/bamako-panorama.svg',
   texture=>{
     texture.colorSpace=THREE.SRGBColorSpace;
+    texture.mapping=THREE.EquirectangularReflectionMapping;
     scene.background=texture;
   },
   undefined,
