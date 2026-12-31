@@ -282,6 +282,15 @@ for(let side of [-1,1]){
 
 // BATIMENTS ET QUARTIERS
 const buildings=[];
+// Zones solides : aucun personnage ne peut entrer dans les murs.
+function blockedAt(x,z,radius=.55){
+  return buildings.some(b=>x+radius>b.x-b.halfW&&x-radius<b.x+b.halfW&&z+radius>b.z-b.halfD&&z-radius<b.z+b.halfD);
+}
+function moveCharacter(obj,dx,dz,radius=.55){
+  const nx=obj.position.x+dx,nz=obj.position.z+dz;
+  if(!blockedAt(nx,obj.position.z,radius))obj.position.x=nx;
+  if(!blockedAt(obj.position.x,nz,radius))obj.position.z=nz;
+}
 function house(x,z,w,h,d,color){
   // Petites maisons de quartier de Bamako : murs en banco, toit plat et cour.
   const g=new THREE.Group();
@@ -314,7 +323,7 @@ function house(x,z,w,h,d,color){
   // Petite avancée d'ombre au-dessus de la porte.
   const shade=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,.65),material(0x80543a));
   shade.position.set(0,2.12,depth/2+.28);g.add(shade);
-  g.position.set(x,0,z);scene.add(g);buildings.push(body);
+  g.position.set(x,0,z);scene.add(g);buildings.push({x,z,halfW:width/2+.18,halfD:depth/2+.18});
 }
 // QUARTIERS RESIDENTIELS
 for(let x=-90;x<=90;x+=19){
@@ -370,6 +379,7 @@ function playerHome(x,z){
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.62),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas)}));
   sign.position.set(0,2.05,5.12);g.add(sign);
   g.position.set(x,0,z);scene.add(g);
+  buildings.push({x,z,halfW:3.75,halfD:3.25});
 }
 playerHome(13,20);
 
@@ -437,6 +447,7 @@ function urbanBuilding(x,z,w,h,d,baseColor,signText){
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(w*.82,.72),new THREE.MeshBasicMaterial({map:texture}));
   sign.position.set(0,3.18,d/2+.11);g.add(sign);
   g.position.set(x,0,z);scene.add(g);
+  buildings.push({x,z,halfW:w/2+.35,halfD:d/2+.35});
 }
 urbanBuilding(-18,-34,10,10,8,0xc99d69,'BOUTIQUE');
 urbanBuilding(-36,-34,11,13,9,0xd8c19a,'HOTEL BAMAKO');
@@ -1052,8 +1063,7 @@ const turnDelta=Math.atan2(Math.sin(targetAngle-player.rotation.y),Math.cos(targ
 player.rotation.y+=turnDelta*Math.min(1,dt*9);
 angle=targetAngle;
 const speed=(running?9:5)*inputPower;
-player.position.x-=Math.sin(targetAngle)*speed*dt;
-player.position.z-=Math.cos(targetAngle)*speed*dt;
+moveCharacter(player,-Math.sin(targetAngle)*speed*dt,-Math.cos(targetAngle)*speed*dt,.62);
 walk+=dt*(running?12:7)*Math.max(.45,inputPower);
 setHumanMotion(player,running?'run':'walk');
 }else{
@@ -1087,8 +1097,7 @@ trafficCars.forEach(v=>{
 
 // PIETONS
 pedestrians.forEach((p,i)=>{
-  p.position.x+=Math.sin(i*4+clock.elapsedTime)*p.userData.walkSpeed*dt;
-  p.position.z+=Math.cos(i*3+clock.elapsedTime)*p.userData.walkSpeed*dt;
+  moveCharacter(p,Math.sin(i*4+clock.elapsedTime)*p.userData.walkSpeed*dt,Math.cos(i*3+clock.elapsedTime)*p.userData.walkSpeed*dt,.48);
   p.position.y=surfaceHeight(p.position.x,p.position.z)+.06;
   p.rotation.y=Math.atan2(Math.sin(i*4+clock.elapsedTime),Math.cos(i*3+clock.elapsedTime));
   setHumanMotion(p,'walk');
