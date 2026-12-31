@@ -199,6 +199,16 @@ road(i*25,0,9,230);
 road(0,i*25,230,9);
 }
 
+// Hauteur réelle des surfaces pour garder les pieds au-dessus du décor.
+function surfaceHeight(x,z){
+  if(Math.abs(x)<7&&Math.abs(z+100)<17.5)return 1.0; // tablier du pont
+  if((Math.abs(Math.abs(x)-6.2)<1.2)||(Math.abs(Math.abs(z)-6.2)<1.2))return .24; // trottoirs
+  const nearVertical=Math.abs(x-Math.round(x/25)*25)<=4.5;
+  const nearHorizontal=Math.abs(z-Math.round(z/25)*25)<=4.5;
+  if(nearVertical||nearHorizontal)return .145; // chaussées
+  return 0; // terrain naturel
+}
+
 // LIGNES ROUTIERES
 for(let i=-100;i<=100;i+=8){
 const a=new THREE.Mesh(
@@ -695,7 +705,7 @@ tagCtx.font='bold 48px Arial';tagCtx.textAlign='center';tagCtx.textBaseline='mid
 const tagTexture=new THREE.CanvasTexture(tagCanvas);
 const playerTag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTexture,transparent:true,depthTest:false}));
 playerTag.scale.set(2.05,.6,1);playerTag.position.set(0,3.05,0);player.add(playerTag);
-player.position.set(0,0,5);
+player.position.set(0,surfaceHeight(0,5)+.08,5);
 camera.position.set(0,4.6,11.5);
 camera.lookAt(0,1.25,5);
 
@@ -705,6 +715,7 @@ for(let i=0;i<14;i++){
 const p=makePerson([0xc46a30,0x29904f,0xeeeeee,0x252b43,0x9b4d9b,0x347f9b,0xb65b3a][i%7]);
 p.scale.setScalar(.8);
 p.position.set(-55+Math.random()*110,0,-50+Math.random()*100);
+p.position.y=surfaceHeight(p.position.x,p.position.z)+.06;
 p.userData.walkSpeed=.8+Math.random();
 scene.add(p);
 pedestrians.push(p);
@@ -927,6 +938,7 @@ inCar=false;
 player.visible=true;
 player.position.copy(car.position);
 player.position.x+=3;
+player.position.y=surfaceHeight(player.position.x,player.position.z)+.08;
 car.userData.speed=0;
 car=null;
 document.getElementById('hint').textContent='Tu es sorti du véhicule';
@@ -980,6 +992,7 @@ setHumanMotion(player,'idle');
 
 player.position.x=THREE.MathUtils.clamp(player.position.x,-110,110);
 player.position.z=THREE.MathUtils.clamp(player.position.z,-110,110);
+if(!inCar)player.position.y=surfaceHeight(player.position.x,player.position.z)+.08;
 
 // CAMERA
 // CAMERA TROISIEME PERSONNE : position fixe derriere et au-dessus du joueur
@@ -1006,6 +1019,7 @@ trafficCars.forEach(v=>{
 pedestrians.forEach((p,i)=>{
   p.position.x+=Math.sin(i*4+clock.elapsedTime)*p.userData.walkSpeed*dt;
   p.position.z+=Math.cos(i*3+clock.elapsedTime)*p.userData.walkSpeed*dt;
+  p.position.y=surfaceHeight(p.position.x,p.position.z)+.06;
   p.rotation.y=Math.atan2(Math.sin(i*4+clock.elapsedTime),Math.cos(i*3+clock.elapsedTime));
   setHumanMotion(p,'walk');
 });
