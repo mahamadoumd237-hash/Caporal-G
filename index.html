@@ -46,6 +46,34 @@ button:active{transform:scale(.92);filter:brightness(1.2)}
 #speedHud{position:absolute;top:58px;right:10px;min-width:112px;text-align:center;font-size:10px;letter-spacing:1px;color:#d8e8f0}
 #speedHud strong{font-size:22px;color:#ffd43b;margin:0 4px}
 #speedHud small{font-size:9px;color:#b8c8d0}
+
+/* MODE PAYSAGE POUR TELEPHONE */
+#rotateNotice{display:none;position:fixed;inset:0;z-index:10;background:#101820;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:28px;color:white}
+#rotateNotice .rotateIcon{font-size:54px;margin-bottom:14px;animation:turnPhone 1.8s ease-in-out infinite alternate}
+#rotateNotice strong{font-size:21px;color:#ffd43b;margin-bottom:10px}
+#rotateNotice span{font-size:14px;line-height:1.5;max-width:280px}
+@keyframes turnPhone{from{transform:rotate(0deg)}to{transform:rotate(90deg)}}
+@media (orientation:landscape) and (max-height:520px){
+  #top{top:6px;left:8px;right:8px}
+  .panel{padding:6px}
+  #title{font-size:14px}
+  #money{font-size:11px}
+  #mission{top:58px;left:8px;font-size:10px}
+  #map{top:58px;right:8px;width:78px;height:78px}
+  #speedHud{top:6px;right:100px;min-width:92px}
+  #speedHud strong{font-size:18px}
+  #controls{bottom:7px;left:10px;right:10px}
+  #joy{width:92px;height:92px}
+  #stick{left:24px;top:24px;width:40px;height:40px}
+  button{width:48px;height:48px;font-size:9px}
+  #action{width:56px;height:56px}
+  .buttons{gap:7px}
+  #hint{bottom:105px;font-size:10px;padding:6px}
+}
+@media (orientation:portrait){
+  body.playing #rotateNotice{display:flex}
+}
+
 </style>
 </head>
 <body>
@@ -56,6 +84,8 @@ button:active{transform:scale(.92);filter:brightness(1.2)}
 Explore Bamako, conduis les véhicules et accomplis tes missions.</p>
 <button id="play">JOUER</button>
 </div>
+
+<div id="rotateNotice"><div class="rotateIcon">📱</div><strong>Tourne ton téléphone</strong><span>MALI GAME se joue en mode paysage. Mets ton téléphone à l'horizontale pour continuer.</span></div>
 
 <div id="hud">
 <div id="top">
@@ -86,6 +116,11 @@ Explore Bamako, conduis les véhicules et accomplis tes missions.</p>
   let moduleReady=false;
   window.addEventListener('maligame-ready',function(){moduleReady=true;});
   play.addEventListener('click',function(){
+    document.body.classList.add('playing');
+    try {
+      if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
+      if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){});
+    } catch(e) {}
     start.style.display='none';
     window.dispatchEvent(new Event('maligame-play'));
     setTimeout(function(){
