@@ -168,18 +168,34 @@ window.addEventListener('unhandledrejection',function(e){
   }
 });
 </script>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+<script type="module">
+let THREE, GLTFLoader, clone;
+let moduleSource='';
+let moduleError=null;
+const moduleSources=[
+  {name:'jsDelivr',base:'https://cdn.jsdelivr.net/npm/three@0.170.0'},
+  {name:'unpkg',base:'https://unpkg.com/three@0.170.0'},
+  {name:'esm.sh',base:'https://esm.sh/three@0.170.0'}
+];
+for(const source of moduleSources){
+  try{
+    const core=await import(source.base+'/build/three.module.js');
+    const loader=await import(source.base+'/examples/jsm/loaders/GLTFLoader.js');
+    const skeleton=await import(source.base+'/examples/jsm/utils/SkeletonUtils.js');
+    THREE=core;GLTFLoader=loader.GLTFLoader;clone=skeleton.clone;
+    moduleSource=source.name;
+    break;
+  }catch(error){
+    moduleError=error;
+    console.warn('Moteur 3D indisponible depuis '+source.name,error);
   }
 }
-</script>
-<script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { clone } from 'three/addons/utils/SkeletonUtils.js';
+if(!THREE||!GLTFLoader||!clone){
+  const hint=document.getElementById('hint');
+  hint.style.display='block';
+  hint.textContent='Moteur 3D bloqué : téléchargement impossible. Vérifie Internet ou ouvre le jeu dans Chrome.';
+  throw new Error('Three.js indisponible : '+String(moduleError));
+}
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91c4e2);
@@ -1621,6 +1637,7 @@ active=true;
 document.getElementById('hint').textContent='Bamako est prêt — utilise le joystick pour avancer';
 });
 window.__maligameReady=true;
+document.getElementById('hint').textContent='Moteur 3D chargé ('+moduleSource+') — Bamako prêt';
 window.dispatchEvent(new Event('maligame-ready'));
 
 addEventListener('resize',()=>{
