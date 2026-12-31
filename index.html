@@ -911,7 +911,7 @@ document.getElementById('action').onclick=action;
 // ANIMATION
 function update(dt){
 let forward=-(my||((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0));
-let side=(mx||((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0));
+let side=(-mx||((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0));
 
 const moving=Math.abs(forward)+Math.abs(side)>.05;
 
