@@ -517,20 +517,20 @@ let humanTemplate=null;
 let humanClips=[];
 let humanLoadFailed=false;
 
-function makePerson(){
+function makePerson(shirtColor=0xe0b52b){
   const root=new THREE.Group();
-  root.userData={kind:'human', actions:{}, currentAction:null, mixer:null};
+  root.userData={kind:'human', actions:{}, currentAction:null, mixer:null, shirtColor};
   scene.add(root);
   humanRoots.push(root);
-  // Personnage humain visible immédiatement, sans attendre le modèle distant.
-  attachFallbackHuman(root);
+  // Chaque piéton reçoit une couleur de vêtement distincte.
+  attachFallbackHuman(root,shirtColor);
   return root;
 }
-function attachFallbackHuman(root){
+function attachFallbackHuman(root,shirtColor=root.userData.shirtColor||0xe0b52b){
   if(root.userData.humanModel)return;
   const group=new THREE.Group();
   const skin=new THREE.MeshStandardMaterial({color:0x8b5738,roughness:.9});
-  const shirt=new THREE.MeshStandardMaterial({color:0xe0b52b,roughness:.78});
+  const shirt=new THREE.MeshStandardMaterial({color:shirtColor,roughness:.78});
   const trousers=new THREE.MeshStandardMaterial({color:0x252b35,roughness:.9});
   const shoes=new THREE.MeshStandardMaterial({color:0x171717,roughness:.9});
   function capsule(radius,length,mat,x,y,z){
@@ -654,9 +654,16 @@ gltfLoader.load(
   }
 );
 
-const player=makePerson();
+const player=makePerson(0x1769d2);
 player.visible=true;
 player.scale.setScalar(1.12);
+// Repère permanent pour identifier le personnage contrôlé.
+const playerMarker=new THREE.Group();
+const markerRing=new THREE.Mesh(new THREE.TorusGeometry(.62,.055,8,40),new THREE.MeshBasicMaterial({color:0xffd43b,transparent:true,opacity:.92}));
+markerRing.rotation.x=Math.PI/2;markerRing.position.y=.06;playerMarker.add(markerRing);
+const markerArrow=new THREE.Mesh(new THREE.ConeGeometry(.16,.34,3),new THREE.MeshBasicMaterial({color:0xffd43b}));
+markerArrow.position.y=2.55;markerArrow.rotation.z=Math.PI;playerMarker.add(markerArrow);
+player.add(playerMarker);
 player.position.set(0,0,5);
 camera.position.set(0,4.6,11.5);
 camera.lookAt(0,1.25,5);
@@ -664,7 +671,7 @@ camera.lookAt(0,1.25,5);
 // PIETONS
 const pedestrians=[];
 for(let i=0;i<14;i++){
-const p=makePerson([0xc46a30,0x29904f,0xeeeeee,0x252b43][i%4]);
+const p=makePerson([0xc46a30,0x29904f,0xeeeeee,0x252b43,0x9b4d9b,0x347f9b,0xb65b3a][i%7]);
 p.scale.setScalar(.8);
 p.position.set(-55+Math.random()*110,0,-50+Math.random()*100);
 p.userData.walkSpeed=.8+Math.random();
