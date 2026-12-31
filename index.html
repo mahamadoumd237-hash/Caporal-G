@@ -664,6 +664,37 @@ markerRing.rotation.x=Math.PI/2;markerRing.position.y=.06;playerMarker.add(marke
 const markerArrow=new THREE.Mesh(new THREE.ConeGeometry(.16,.34,3),new THREE.MeshBasicMaterial({color:0xffd43b}));
 markerArrow.position.y=2.55;markerArrow.rotation.z=Math.PI;playerMarker.add(markerArrow);
 player.add(playerMarker);
+
+// IDENTITE VISUELLE UNIQUE DU JOUEUR : sac, casquette et bandes de tenue.
+const identity=new THREE.Group();
+const orangeGear=new THREE.MeshStandardMaterial({color:0xff7a24,roughness:.72});
+const blueGear=new THREE.MeshStandardMaterial({color:0x073b78,roughness:.7});
+const brightGear=new THREE.MeshStandardMaterial({color:0xffd43b,metalness:.25,roughness:.45});
+const backpack=new THREE.Mesh(new THREE.BoxGeometry(.43,.48,.2),orangeGear);
+backpack.position.set(0,1.28,.29);backpack.castShadow=true;identity.add(backpack);
+for(const side of [-1,1]){
+ const strap=new THREE.Mesh(new THREE.BoxGeometry(.075,.48,.055),brightGear);
+ strap.position.set(side*.235,1.3,.08);strap.rotation.z=side*-.12;identity.add(strap);
+ const wrist=new THREE.Mesh(new THREE.TorusGeometry(.09,.025,6,16),brightGear);
+ wrist.rotation.y=Math.PI/2;wrist.position.set(side*.43,.83,-.015);identity.add(wrist);
+}
+const chestStripe=new THREE.Mesh(new THREE.BoxGeometry(.12,.56,.035),brightGear);
+chestStripe.position.set(-.12,1.22,-.305);chestStripe.rotation.z=-.22;identity.add(chestStripe);
+const cap=new THREE.Mesh(new THREE.SphereGeometry(.205,16,10,0,Math.PI*2,0,Math.PI*.52),blueGear);
+cap.position.set(0,2.075,0);identity.add(cap);
+const capBrim=new THREE.Mesh(new THREE.BoxGeometry(.3,.035,.22),blueGear);
+capBrim.position.set(0,2.02,-.12);identity.add(capBrim);
+player.add(identity);
+
+// Etiquette lisible au-dessus du joueur, différente des piétons.
+const tagCanvas=document.createElement('canvas');tagCanvas.width=384;tagCanvas.height=112;
+const tagCtx=tagCanvas.getContext('2d');
+tagCtx.fillStyle='rgba(8,20,32,.88)';tagCtx.beginPath();tagCtx.roundRect(8,8,368,96,22);tagCtx.fill();
+tagCtx.strokeStyle='#ffd43b';tagCtx.lineWidth=7;tagCtx.stroke();
+tagCtx.font='bold 48px Arial';tagCtx.textAlign='center';tagCtx.textBaseline='middle';tagCtx.fillStyle='#ffffff';tagCtx.fillText('JOUEUR',192,58);
+const tagTexture=new THREE.CanvasTexture(tagCanvas);
+const playerTag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTexture,transparent:true,depthTest:false}));
+playerTag.scale.set(2.05,.6,1);playerTag.position.set(0,3.05,0);player.add(playerTag);
 player.position.set(0,0,5);
 camera.position.set(0,4.6,11.5);
 camera.lookAt(0,1.25,5);
@@ -980,8 +1011,11 @@ pedestrians.forEach((p,i)=>{
 });
 animationMixers.forEach(m=>m.update(dt));
 
-// MARKER
+// REPERE DU JOUEUR ET MARQUEUR DE MISSION
 marker.rotation.y+=dt;
+playerMarker.position.y=.045+Math.sin(clock.elapsedTime*3.2)*.035;
+markerArrow.rotation.y+=dt*1.7;
+playerTag.material.opacity=.88+Math.sin(clock.elapsedTime*2.5)*.12;
 beam.material.opacity=.2+Math.sin(clock.elapsedTime*3)*.15;
 
 // MISSION
