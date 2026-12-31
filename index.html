@@ -279,9 +279,10 @@ function attachHuman(root){
   const box=new THREE.Box3().setFromObject(model);
   const size=box.getSize(new THREE.Vector3());
   const center=box.getCenter(new THREE.Vector3());
-  const scale=1.8/Math.max(size.y,.001);
+  const scale=2.15/Math.max(size.y,.001);
   model.scale.setScalar(scale);
   model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+  model.visible=true;
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   root.add(model);
   const mixer=new THREE.AnimationMixer(model);
@@ -324,8 +325,10 @@ gltfLoader.load(
 );
 
 const player=makePerson();
-scene.add(player);
+player.visible=true;
 player.position.set(0,0,5);
+camera.position.set(0,5.2,13);
+camera.lookAt(0,1.25,5);
 
 // PIETONS
 const pedestrians=[];
@@ -549,13 +552,18 @@ player.position.x=THREE.MathUtils.clamp(player.position.x,-110,110);
 player.position.z=THREE.MathUtils.clamp(player.position.z,-110,110);
 
 // CAMERA
+// CAMERA TROISIEME PERSONNE : position fixe derriere et au-dessus du joueur
+const back=8;
 const target=new THREE.Vector3(
-player.position.x+Math.sin(player.rotation.y)*9,
-6,
-player.position.z+Math.cos(player.rotation.y)*9
+  player.position.x+Math.sin(player.rotation.y)*back,
+  5.2,
+  player.position.z+Math.cos(player.rotation.y)*back
 );
-camera.position.lerp(target,1-Math.pow(.001,dt));
-camera.lookAt(player.position.x,1.5,player.position.z);
+camera.position.lerp(target,Math.min(1,dt*5));
+camera.lookAt(player.position.x,1.25,player.position.z);
+camera.near=.1;
+camera.far=350;
+camera.updateProjectionMatrix();
 
 // PIETONS
 pedestrians.forEach((p,i)=>{
