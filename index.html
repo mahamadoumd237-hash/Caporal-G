@@ -295,6 +295,69 @@ for(let i=0;i<10;i++){
   scene.add(awning);
 }
 
+
+// BATIMENTS URBAINS DETAILLES : boutiques, bureaux et façades de Bamako
+function urbanBuilding(x,z,w,h,d,baseColor,signText){
+  const g=new THREE.Group();
+  const wallMat=material(baseColor);
+  const trimMat=material(0xe5d5b8);
+  const darkMat=material(0x493a2d);
+  const glassMat=new THREE.MeshStandardMaterial({color:0x6f9eae,roughness:.28,metalness:.12});
+  // Corps principal avec étages en retrait pour casser la silhouette cubique.
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);
+  body.position.y=h/2; body.castShadow=true; body.receiveShadow=true; g.add(body);
+  const lower=new THREE.Mesh(new THREE.BoxGeometry(w+.35,1.15,d+.25),material(0xb98b59));
+  lower.position.y=.58; lower.castShadow=true; g.add(lower);
+  const cornice=new THREE.Mesh(new THREE.BoxGeometry(w+.55,.28,d+.4),trimMat);
+  cornice.position.y=h-.12; g.add(cornice);
+  const roofRoom=new THREE.Mesh(new THREE.BoxGeometry(w*.42,1.05,d*.48),material(0xc6ad87));
+  roofRoom.position.set(-w*.2,h+.48,-d*.12); roofRoom.castShadow=true; g.add(roofRoom);
+  // Vitrine et enseigne côté rue.
+  const shopWindow=new THREE.Mesh(new THREE.BoxGeometry(w*.48,1.35,.12),glassMat);
+  shopWindow.position.set(-w*.2,1.65,d/2+.08); g.add(shopWindow);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(.9,1.85,.16),darkMat);
+  door.position.set(w*.28,1.05,d/2+.1); g.add(door);
+  const awning=new THREE.Mesh(new THREE.BoxGeometry(w*.96,.2,1.05),material(0x287b55));
+  awning.position.set(0,2.65,d/2+.48); g.add(awning);
+  // Fenêtres répétées sur les étages.
+  const floors=Math.max(1,Math.floor((h-3)/2.25));
+  for(let floor=0;floor<floors;floor++){
+    for(let col=0;col<3;col++){
+      const win=new THREE.Mesh(new THREE.BoxGeometry(1.05,.95,.1),glassMat);
+      win.position.set((col-1)*w*.29,3.2+floor*2.1,d/2+.06); g.add(win);
+      const sill=new THREE.Mesh(new THREE.BoxGeometry(1.2,.12,.2),trimMat);
+      sill.position.set((col-1)*w*.29,2.68+floor*2.1,d/2+.1); g.add(sill);
+    }
+  }
+  // Enseigne lisible sur la façade.
+  const canvas=document.createElement('canvas'); canvas.width=512; canvas.height=128;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#174d3b';ctx.fillRect(0,0,512,128);
+  ctx.fillStyle='#f6df9b';ctx.font='bold 58px Arial';ctx.textAlign='center';
+  ctx.fillText(signText,256,83);
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(w*.82,.72),new THREE.MeshBasicMaterial({map:texture}));
+  sign.position.set(0,3.18,d/2+.11);g.add(sign);
+  g.position.set(x,0,z);scene.add(g);
+}
+urbanBuilding(-18,-34,10,10,8,0xc99d69,'BOUTIQUE');
+urbanBuilding(-36,-34,11,13,9,0xd8c19a,'HOTEL BAMAKO');
+urbanBuilding(18,-34,10,9,8,0xb98251,'MARCHE');
+urbanBuilding(38,-34,12,12,9,0xd5b88b,'COMMERCE');
+urbanBuilding(-18,34,11,12,9,0xc8b18c,'PHARMACIE');
+urbanBuilding(18,34,12,9,8,0xb98b63,'ATELIER');
+urbanBuilding(38,34,10,11,9,0xd7c29b,'BUREAU');
+
+// TROTTOIRS ET BORDURES LE LONG DES GRANDES AVENUES
+for(const x of [-6.2,6.2]){
+  const sidewalk=new THREE.Mesh(new THREE.BoxGeometry(2.2,.24,220),material(0xb8a58b));
+  sidewalk.position.set(x,.12,0);sidewalk.receiveShadow=true;scene.add(sidewalk);
+}
+for(const z of [-6.2,6.2]){
+  const sidewalk=new THREE.Mesh(new THREE.BoxGeometry(220,.24,2.2),material(0xb8a58b));
+  sidewalk.position.set(0,.12,z);sidewalk.receiveShadow=true;scene.add(sidewalk);
+}
+
 // PALMIERS
 function palm(x,z){
   const trunk=new THREE.Mesh(
