@@ -760,10 +760,16 @@ function attachHuman(root){
 function setHumanMotion(root,motion){
   if(root.userData.fallbackLimbs){
     const t=clock.elapsedTime;
-    const swing=motion==='idle'?0:Math.sin(t*(motion==='run'?12:7))*(motion==='run'?.65:.38);
+    const active=motion!=='idle';
+    const swing=active?Math.sin(t*(motion==='run'?12:7))*(motion==='run'?.65:.38):0;
     const l=root.userData.fallbackLimbs;
     l.leftArm.rotation.x=swing;l.rightArm.rotation.x=-swing;
     l.leftLeg.rotation.x=-swing*.8;l.rightLeg.rotation.x=swing*.8;
+    // Léger mouvement du bassin et de la tête pendant la marche.
+    const bob=active?Math.abs(Math.sin(t*(motion==='run'?12:7)))*(motion==='run'?.055:.025):0;
+    l.torso.position.y=1.28+bob;
+    l.head.rotation.x=active?Math.sin(t*(motion==='run'?12:7))*.035:0;
+    l.head.rotation.z=active?Math.sin(t*(motion==='run'?6:3.5))*.025:0;
   }
   const actions=root.userData.actions;
   const next=actions[motion]||actions.idle||actions.walk||actions.run;
