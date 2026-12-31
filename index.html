@@ -183,6 +183,16 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91c4e2);
+const bamakoSkyLoader=new THREE.TextureLoader();
+bamakoSkyLoader.load(
+  'https://raw.githubusercontent.com/mahamadoumd237-hash/Caporal-G/main/assets/bamako-panorama.svg',
+  texture=>{
+    texture.colorSpace=THREE.SRGBColorSpace;
+    scene.background=texture;
+  },
+  undefined,
+  error=>console.warn('Panorama de Bamako indisponible, fond de ciel standard conservé.',error)
+);
 scene.fog=new THREE.Fog(0x91c4e2,100,250);
 
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);
