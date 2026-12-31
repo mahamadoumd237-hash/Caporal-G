@@ -1595,10 +1595,23 @@ ctx.arc(52+(48-player.position.x)*.25,
 ctx.fill();
 }
 
+let gameRuntimeFailed=false;
 function animate(){
 requestAnimationFrame(animate);
 const dt=Math.min(clock.getDelta(),.04);
-if(active)update(dt);
+if(active&&!gameRuntimeFailed){
+  try{
+    update(dt);
+  }catch(error){
+    gameRuntimeFailed=true;
+    console.error('Erreur pendant la mise à jour du jeu',error);
+    const hint=document.getElementById('hint');
+    if(hint){
+      hint.style.display='block';
+      hint.textContent='Erreur du jeu : '+String(error&&error.message||error).slice(0,150);
+    }
+  }
+}
 renderer.render(scene,camera);
 }
 animate();
