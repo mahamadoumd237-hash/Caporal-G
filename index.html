@@ -922,6 +922,56 @@ gltfLoader.load(
 const player=makePerson(0x1769d2);
 player.visible=true;
 player.scale.setScalar(1.12);
+
+// MODELE HUMAIN LOCAL DE SECOURS : aucun fichier 3D externe requis.
+// On remplace le corps précédent du joueur par une silhouette autonome,
+// construite uniquement avec les géométries de base de Three.js.
+if(player.userData.humanModel) player.userData.humanModel.visible=false;
+const localAvatar=new THREE.Group();
+const avatarSkin=new THREE.MeshBasicMaterial({color:0x9a6245});
+const avatarShirt=new THREE.MeshBasicMaterial({color:0x1769d2});
+const avatarPants=new THREE.MeshBasicMaterial({color:0x252b35});
+const avatarShoes=new THREE.MeshBasicMaterial({color:0x15191d});
+const avatarHair=new THREE.MeshBasicMaterial({color:0x171411});
+const avatarEyes=new THREE.MeshBasicMaterial({color:0xfaf4e9});
+function avatarPart(parent,geometry,mat,x,y,z){
+  const mesh=new THREE.Mesh(geometry,mat);
+  mesh.position.set(x,y,z);mesh.castShadow=true;mesh.frustumCulled=false;
+  parent.add(mesh);return mesh;
+}
+// Tronc et bassin
+avatarPart(localAvatar,new THREE.SphereGeometry(.25,16,12),avatarPants,0,.91,0).scale.set(1,.72,.8);
+avatarPart(localAvatar,new THREE.BoxGeometry(.62,.72,.38),avatarShirt,0,1.34,0);
+avatarPart(localAvatar,new THREE.SphereGeometry(.32,16,12),avatarShirt,0,1.58,0).scale.set(1,.45,.82);
+// Cou, tête, cheveux et visage tourné vers l'avant (-Z)
+avatarPart(localAvatar,new THREE.CylinderGeometry(.085,.095,.18,12),avatarSkin,0,1.79,0);
+avatarPart(localAvatar,new THREE.SphereGeometry(.235,20,16),avatarSkin,0,2.02,0);
+avatarPart(localAvatar,new THREE.SphereGeometry(.24,16,12),avatarHair,0,2.12,.035).scale.set(1,.55,1);
+for(const side of [-1,1]){
+  avatarPart(localAvatar,new THREE.SphereGeometry(.035,10,8),avatarEyes,side*.085,2.04,-.205);
+  avatarPart(localAvatar,new THREE.SphereGeometry(.018,10,8),avatarHair,side*.085,2.04,-.235);
+  avatarPart(localAvatar,new THREE.SphereGeometry(.045,10,8),avatarSkin,side*.24,2.01,0);
+}
+// Bras et jambes avec articulations visibles
+const avatarArms=[],avatarLegs=[];
+for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.39,1.58,0);localAvatar.add(arm);
+  avatarPart(arm,new THREE.SphereGeometry(.13,12,10),avatarShirt,0,-.08,0);
+  avatarPart(arm,new THREE.CylinderGeometry(.075,.09,.48,10),avatarShirt,side*.025,-.34,0);
+  avatarPart(arm,new THREE.SphereGeometry(.075,10,8),avatarSkin,side*.04,-.61,0);
+  avatarArms.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.16,.88,0);localAvatar.add(leg);
+  avatarPart(leg,new THREE.CylinderGeometry(.105,.09,.62,10),avatarPants,0,-.32,0);
+  avatarPart(leg,new THREE.BoxGeometry(.2,.13,.34),avatarShoes,0,-.69,-.07);
+  avatarLegs.push(leg);
+}
+localAvatar.traverse(o=>{if(o.isMesh){o.visible=true;o.frustumCulled=false;o.renderOrder=3;}});
+localAvatar.position.y=.02;
+player.add(localAvatar);
+player.userData.localAvatar=localAvatar;
+player.userData.localAvatarArms=avatarArms;
+player.userData.localAvatarLegs=avatarLegs;
+player.visible=true;
 // Repère permanent pour identifier le personnage contrôlé.
 const playerMarker=new THREE.Group();
 const markerRing=new THREE.Mesh(new THREE.TorusGeometry(.62,.055,8,40),new THREE.MeshBasicMaterial({color:0xffd43b,transparent:true,opacity:.92}));
