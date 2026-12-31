@@ -4,11 +4,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
 <title>MALI GAME - BAMAKO</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#87b8dc;font-family:Arial;color:white;touch-action:none}
-canvas{display:block}
+canvas{display:block;position:fixed;inset:0;z-index:0}#hud{z-index:2}
 #hud{position:fixed;inset:0;pointer-events:none}
 .panel{background:#101820dd;padding:10px;border-radius:9px;border:1px solid #ffffff44}
 #top{position:absolute;top:12px;left:10px;right:10px;display:flex;justify-content:space-between}
@@ -173,6 +176,7 @@ let THREE, GLTFLoader, clone;
 let moduleSource='';
 let moduleError=null;
 const moduleSources=[
+  {name:'jsDelivr',core:'three',loader:'three/addons/loaders/GLTFLoader.js',skeleton:'three/addons/utils/SkeletonUtils.js'},
   {name:'esm.sh',core:'https://esm.sh/three@0.170.0?bundle',loader:'https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js?bundle',skeleton:'https://esm.sh/three@0.170.0/examples/jsm/utils/SkeletonUtils.js?bundle'}
 ];
 for(const source of moduleSources){
@@ -213,9 +217,10 @@ scene.fog=new THREE.Fog(0x91c4e2,100,250);
 const cameraViewHeight=20;
 const cameraAspect=innerWidth/innerHeight;
 const camera=new THREE.OrthographicCamera(-cameraViewHeight*cameraAspect/2,cameraViewHeight*cameraAspect/2,cameraViewHeight/2,-cameraViewHeight/2,.1,400);
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+renderer.domElement.setAttribute('aria-label','Vue du jeu MALI GAME');
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -1069,7 +1074,7 @@ player.traverse(part=>{
 // Le joueur est replacé au premier plan de la scène et la caméra le cadre.
 scene.add(player);
 camera.position.set(0,player.position.y+4.2,player.position.z+7.5);
-camera.lookAt(player.position.x,player.position.y+1.05,player.position.z);
+camera.lookAt(player.position.x,player.position.y+1.35,player.position.z);
 camera.updateProjectionMatrix();
 
 // PIETONS
@@ -1540,14 +1545,14 @@ if(!inCar&&!insideBusiness){
 // CAMERA
 // CAMERA 2D ORTHOGRAPHIQUE : suit le personnage depuis l'arrière.
 // Le décor reste en 3D, mais sans perspective de profondeur (style 2.5D).
-const back=10;
+const back=11;
 const cameraTarget=new THREE.Vector3(
   player.position.x+Math.sin(player.rotation.y)*back,
-  player.position.y+8.0,
+  player.position.y+7.2,
   player.position.z+Math.cos(player.rotation.y)*back
 );
 camera.position.lerp(cameraTarget,1-Math.exp(-dt*5));
-camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);
+camera.lookAt(player.position.x,player.position.y+1.35,player.position.z);
 camera.near=.1;
 camera.far=400;
 camera.updateProjectionMatrix();
