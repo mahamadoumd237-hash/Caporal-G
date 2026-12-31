@@ -272,8 +272,51 @@ function makePerson(){
   humanRoots.push(root);
   return root;
 }
+function attachFallbackHuman(root){
+  if(root.userData.humanModel)return;
+  const group=new THREE.Group();
+  const skin=new THREE.MeshStandardMaterial({color:0x8b5738,roughness:.9});
+  const shirt=new THREE.MeshStandardMaterial({color:0x2457a6,roughness:.85});
+  const trousers=new THREE.MeshStandardMaterial({color:0x252b35,roughness:.9});
+  const shoes=new THREE.MeshStandardMaterial({color:0x171717,roughness:.9});
+  function capsule(radius,length,mat,x,y,z){
+    const m=new THREE.Mesh(new THREE.CapsuleGeometry(radius,length,5,10),mat);
+    m.position.set(x,y,z);m.castShadow=true;group.add(m);return m;
+  }
+  const torso=capsule(.31,.62,shirt,0,1.22,0);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.16,12),skin);
+  neck.position.y=1.68;group.add(neck);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.19,20,16),skin);
+  head.position.set(0,1.91,0);head.castShadow=true;group.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.195,16,10,0,Math.PI*2,0,Math.PI*.48),shoes);
+  hair.position.set(0,1.96,0);group.add(hair);
+  const leftArm=new THREE.Group(),rightArm=new THREE.Group();
+  leftArm.position.set(-.38,1.43,0);rightArm.position.set(.38,1.43,0);
+  group.add(leftArm,rightArm);
+  for(const [g,dir] of [[leftArm,-1],[rightArm,1]]){
+    const upper=capsule(.105,.38,shirt,dir*.015,-.25,0);
+    const fore=capsule(.085,.34,skin,dir*.02,-.62,0);
+    g.add(upper,fore);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),skin);
+    hand.position.set(dir*.02,-.84,0);g.add(hand);
+  }
+  const leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
+  leftLeg.position.set(-.17,.88,0);rightLeg.position.set(.17,.88,0);
+  group.add(leftLeg,rightLeg);
+  for(const [g,dir] of [[leftLeg,-1],[rightLeg,1]]){
+    const thigh=capsule(.14,.38,trousers,0,-.25,0);
+    const calf=capsule(.105,.38,trousers,0,-.62,0);
+    const foot=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),shoes);
+    foot.scale.set(1,.55,1.55);foot.position.set(0,-.88,.09);
+    g.add(thigh,calf,foot);
+  }
+  root.add(group);
+  root.userData.humanModel=group;
+  root.userData.fallbackLimbs={leftArm,rightArm,leftLeg,rightLeg};
+}
 function attachHuman(root){
   if(!humanTemplate)return;
+  if(root.userData.humanModel){root.remove(root.userData.humanModel);root.userData.humanModel=null;}
   const model=clone(humanTemplate);
   model.rotation.y=Math.PI;
   const box=new THREE.Box3().setFromObject(model);
@@ -300,6 +343,13 @@ function attachHuman(root){
   animationMixers.push(mixer);
 }
 function setHumanMotion(root,motion){
+  if(root.userData.fallbackLimbs){
+    const t=clock.elapsedTime;
+    const swing=motion==='idle'?0:Math.sin(t*(motion==='run'?12:7))*(motion==='run'?.65:.38);
+    const l=root.userData.fallbackLimbs;
+    l.leftArm.rotation.x=swing;l.rightArm.rotation.x=-swing;
+    l.leftLeg.rotation.x=-swing*.8;l.rightLeg.rotation.x=swing*.8;
+  }
   const actions=root.userData.actions;
   const next=actions[motion]||actions.idle||actions.walk||actions.run;
   if(next&&next!==root.userData.currentAction){
@@ -319,8 +369,9 @@ gltfLoader.load(
   undefined,
   error=>{
     humanLoadFailed=true;
-    console.error('Chargement du personnage 3D impossible',error);
-    document.getElementById('hint').textContent='Modèle 3D indisponible : vérifie Internet';
+    console.error('Chargement du modèle animé impossible, utilisation du personnage humain intégré',error);
+    humanRoots.forEach(attachFallbackHuman);
+    document.getElementById('hint').textContent='Personnage humain 3D prêt';
   }
 );
 
