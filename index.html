@@ -975,6 +975,8 @@ for(const side of [-1,1]){
 }
 localAvatar.traverse(o=>{if(o.isMesh){o.visible=true;o.frustumCulled=false;o.renderOrder=3;}});
 localAvatar.position.y=.02;
+localAvatar.scale.setScalar(1.28);
+localAvatar.visible=true;
 player.add(localAvatar);
 player.userData.localAvatar=localAvatar;
 player.userData.localAvatarArms=avatarArms;
@@ -1019,6 +1021,9 @@ const tagTexture=new THREE.CanvasTexture(tagCanvas);
 const playerTag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTexture,transparent:true,depthTest:false}));
 playerTag.scale.set(2.05,.6,1);playerTag.position.set(0,3.05,0);player.add(playerTag);
 player.position.set(0,surfaceHeight(0,5)+.08,5);
+// Apparition garantie du joueur au point de départ dégagé.
+player.visible=true;localAvatar.visible=true;identity.visible=true;playerTag.visible=true;
+player.position.y=surfaceHeight(player.position.x,player.position.z)+.08;
 // Sécuriser le rendu du joueur : visibilité forcée, pas de culling sur ses pièces.
 player.visible=true;
 player.frustumCulled=false;
@@ -1499,7 +1504,11 @@ setHumanMotion(player,'idle');
 
 player.position.x=THREE.MathUtils.clamp(player.position.x,-110,110);
 player.position.z=THREE.MathUtils.clamp(player.position.z,-110,110);
-if(!inCar&&!insideBusiness)player.position.y=surfaceHeight(player.position.x,player.position.z)+.08;
+if(!inCar&&!insideBusiness){
+  player.position.y=surfaceHeight(player.position.x,player.position.z)+.08;
+  // Le personnage principal reste toujours rendu, même si le modèle distant échoue.
+  player.visible=true;localAvatar.visible=true;
+}
 
 // CAMERA
 // CAMERA TROISIEME PERSONNE : position fixe derriere et au-dessus du joueur
