@@ -27,6 +27,21 @@ button{width:58px;height:58px;border-radius:50%;background:#172838e8;color:white
 #start h1{font-size:36px;color:#ffd43b;margin:5px}
 #start p{line-height:1.6}
 #play{width:190px;height:55px;border-radius:12px;background:#ffd43b;color:#171717;font-size:17px}
+
+/* Interface mobile plus nette */
+.panel{background:linear-gradient(145deg,rgba(12,24,34,.94),rgba(24,43,55,.84));box-shadow:0 5px 18px #0005;backdrop-filter:blur(5px)}
+#title{letter-spacing:1.3px;text-shadow:0 2px 8px #0008}
+#money{font-weight:700}
+#map{box-shadow:0 4px 16px #0008;background:#c2a06b}
+#joy{box-shadow:0 5px 16px #0005;backdrop-filter:blur(3px)}
+#stick{box-shadow:0 2px 8px #0006;border:2px solid #fff}
+button{box-shadow:0 4px 12px #0006;transition:transform .12s,filter .12s;touch-action:none}
+button:active{transform:scale(.92);filter:brightness(1.2)}
+#action{box-shadow:0 0 18px #d9903270}
+#hint{box-shadow:0 4px 15px #0006;border:1px solid #ffffff30;text-align:center}
+#start{background:radial-gradient(ellipse at 50% 38%,#29475a 0%,#101820 68%)}
+#start h1{text-shadow:0 4px 18px #0009;letter-spacing:2px}
+#play{box-shadow:0 5px 18px #ffd43b55}
 </style>
 </head>
 <body>
@@ -99,6 +114,10 @@ const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x66543d,2));
@@ -162,6 +181,28 @@ const rail=new THREE.Mesh(
 new THREE.BoxGeometry(.3,1.2,35),material(0xe0e0e0));
 rail.position.set(x,1.5,-100);
 scene.add(rail);
+}
+
+
+// ECLAIRAGE URBAIN : lampadaires le long des grandes avenues
+function streetLamp(x,z){
+  const poleMat=material(0x45494b),lampMat=new THREE.MeshStandardMaterial({color:0xffe4a1,emissive:0xffbd55,emissiveIntensity:1.5});
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,5.8,10),poleMat);
+  pole.position.set(x,2.9,z);pole.castShadow=true;scene.add(pole);
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.065,.08,1.25,8),poleMat);
+  arm.rotation.z=Math.PI/2;arm.position.set(x+(x<0?.52:-.52),5.55,z);scene.add(arm);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),lampMat);
+  head.scale.set(1,.45,1);head.position.set(x+(x<0?1.05:-1.05),5.48,z);scene.add(head);
+}
+for(let z=-85;z<=85;z+=28){streetLamp(-7,z);streetLamp(7,z);}
+for(let x=-85;x<=85;x+=28){streetLamp(x,-7);streetLamp(x,7);}
+
+// PETITS DETAILS DE RUE : bordures peintes près du pont
+for(let side of [-1,1]){
+  for(let i=0;i<18;i++){
+    const curb=new THREE.Mesh(new THREE.BoxGeometry(.35,.32,1.8),material(i%2?0xe9dfc9:0xc34b36));
+    curb.position.set(side*7.4,.22,-119+i*2.1);scene.add(curb);
+  }
 }
 
 // BATIMENTS ET QUARTIERS
