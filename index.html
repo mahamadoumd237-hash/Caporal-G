@@ -173,15 +173,13 @@ let THREE, GLTFLoader, clone;
 let moduleSource='';
 let moduleError=null;
 const moduleSources=[
-  {name:'jsDelivr',base:'https://cdn.jsdelivr.net/npm/three@0.170.0'},
-  {name:'unpkg',base:'https://unpkg.com/three@0.170.0'},
-  {name:'esm.sh',base:'https://esm.sh/three@0.170.0'}
+  {name:'esm.sh',core:'https://esm.sh/three@0.170.0?bundle',loader:'https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js?bundle',skeleton:'https://esm.sh/three@0.170.0/examples/jsm/utils/SkeletonUtils.js?bundle'}
 ];
 for(const source of moduleSources){
   try{
-    const core=await import(source.base+'/build/three.module.js');
-    const loader=await import(source.base+'/examples/jsm/loaders/GLTFLoader.js');
-    const skeleton=await import(source.base+'/examples/jsm/utils/SkeletonUtils.js');
+    const core=await import(source.core);
+    const loader=await import(source.loader);
+    const skeleton=await import(source.skeleton);
     THREE=core;GLTFLoader=loader.GLTFLoader;clone=skeleton.clone;
     moduleSource=source.name;
     break;
