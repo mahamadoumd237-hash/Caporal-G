@@ -147,11 +147,11 @@ Explore Bamako, conduis les véhicules et accomplis tes missions.</p>
     }
     window.dispatchEvent(new Event('maligame-play'));
     setTimeout(function(){
-      if(!moduleReady){
-        hint.textContent='Le moteur 3D ne se charge pas. Recharge la page avec Internet.';
+      if(!moduleReady && !window.__maligameLoadError){
+        hint.textContent='Le moteur 3D ne répond pas après 5 secondes. Vérifie la connexion et ouvre la console du navigateur pour le détail.';
         hint.style.display='block';
       }
-    },5000);
+    },8000);
   });
 })();
 </script>
@@ -159,15 +159,17 @@ Explore Bamako, conduis les véhicules et accomplis tes missions.</p>
 window.addEventListener('error',function(e){
   const hint=document.getElementById('hint');
   if(hint && !window.__maligameReady){
+    window.__maligameLoadError=true;
     hint.style.display='block';
-    hint.textContent='Erreur du moteur 3D : '+(e.message||'chargement impossible')+'. Vérifie Internet puis recharge.';
+    hint.textContent='Erreur du moteur 3D : '+(e.message||'chargement impossible')+'.';
   }
 });
 window.addEventListener('unhandledrejection',function(e){
   const hint=document.getElementById('hint');
   if(hint && !window.__maligameReady){
+    window.__maligameLoadError=true;
     hint.style.display='block';
-    hint.textContent='Erreur de chargement 3D : '+String(e.reason||'connexion impossible').slice(0,110);
+    hint.textContent='Erreur de chargement 3D : '+String(e.reason||'connexion impossible').slice(0,160);
   }
 });
 </script>
