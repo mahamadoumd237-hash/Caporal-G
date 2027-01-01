@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}
 </script>
 <title>MALI GAME - BAMAKO</title>
 <style>
@@ -176,8 +176,8 @@ let THREE, GLTFLoader, clone;
 let moduleSource='';
 let moduleError=null;
 const moduleSources=[
-  {name:'jsDelivr',core:'three',loader:'three/addons/loaders/GLTFLoader.js',skeleton:'three/addons/utils/SkeletonUtils.js'},
-  {name:'esm.sh',core:'https://esm.sh/three@0.170.0?bundle',loader:'https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js?bundle',skeleton:'https://esm.sh/three@0.170.0/examples/jsm/utils/SkeletonUtils.js?bundle'}
+  {name:'unpkg',core:'three',loader:'three/addons/loaders/GLTFLoader.js',skeleton:'three/addons/utils/SkeletonUtils.js'},
+  {name:'esm.sh',core:'https://esm.sh/three@0.170.0',loader:'https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js?external=three',skeleton:'https://esm.sh/three@0.170.0/examples/jsm/utils/SkeletonUtils.js?external=three'}
 ];
 for(const source of moduleSources){
   try{
