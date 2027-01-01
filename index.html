@@ -23,7 +23,11 @@ canvas{display:block;position:fixed;inset:0;z-index:0}#hud{z-index:2}
 #joy{width:155px;height:155px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#ffffff20 0 34%,#142b3a99 35% 100%);border:2px solid #ffffff9c;position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 0 7px #ffffff12,0 6px 18px #0007} #joy:before{content:'';position:absolute;inset:17%;border:1px dashed #ffffff55;border-radius:50%;pointer-events:none} #joy:after{content:'▲';position:absolute;top:7px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffff99;pointer-events:none}
 #stick{position:absolute;left:45px;top:45px;width:65px;height:65px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffffff 0%,#dce8ed 22%,#8da5b2 58%,#344b59 100%);border:2px solid #f5fbff;box-shadow:0 5px 12px #0009,inset 0 2px 4px #ffffffaa;pointer-events:none} #stick:after{content:'';position:absolute;inset:9px;border:1px solid #ffffff88;border-radius:50%;box-shadow:inset 0 1px 3px #0004}
 .buttons{display:flex;gap:9px;pointer-events:auto;align-items:end}
-button{width:58px;height:58px;border-radius:50%;background:#172838e8;color:white;border:2px solid white;font-weight:bold;font-size:10px}
+button{width:54px;height:54px;border-radius:50%;background:#172838e8;color:white;border:2px solid white;font-weight:bold;font-size:9px}
+#transformer{background:#245b9a;border-color:#8ed8ff}
+#attack{background:#a52b25;border-color:#ffb0a9}
+#transformer.robotOn{background:#c47a16;box-shadow:0 0 18px #ffb52b}
+#attack:active{background:#ef4b36}
 #action{width:68px;height:68px;background:#b77822}
 #hint{position:absolute;bottom:150px;left:50%;transform:translateX(-50%);background:#101820dd;padding:9px;border-radius:8px;font-size:12px;white-space:nowrap}
 #start{position:fixed;inset:0;z-index:5;background:#101820ed;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
@@ -68,8 +72,8 @@ button:active{transform:scale(.92);filter:brightness(1.2)}
   #controls{bottom:7px;left:10px;right:10px}
   #joy{width:118px;height:118px}
   #stick{left:35px;top:35px;width:48px;height:48px}
-  button{width:48px;height:48px;font-size:9px}
-  #action{width:56px;height:56px}
+  button{width:44px;height:44px;font-size:8px}
+  #action{width:50px;height:50px}
   .buttons{gap:7px}
   #hint{bottom:105px;font-size:10px;padding:6px}
 }
@@ -113,6 +117,8 @@ Explore Bamako, conduis les véhicules et accomplis tes missions.</p>
 <div class="buttons">
 <button id="run">COURIR</button>
 <button id="action">ACTION</button>
+<button id="transformer">ROBOT</button>
+<button id="attack">ATTAQUER</button>
 </div>
 </div>
 </div>
@@ -1023,6 +1029,89 @@ player.userData.localAvatar=localAvatar;
 player.userData.localAvatarArms=avatarArms;
 player.userData.localAvatarLegs=avatarLegs;
 player.visible=true;
+
+// ROBOT TRANSFORMER : armure métallique articulée, construit dans Three.js.
+function makeTransformer(primary=0x245c9c,secondary=0xb9c5ce){
+  const root=new THREE.Group();
+  const armor=new THREE.MeshStandardMaterial({color:primary,metalness:.82,roughness:.28});
+  const steel=new THREE.MeshStandardMaterial({color:secondary,metalness:.9,roughness:.22});
+  const dark=new THREE.MeshStandardMaterial({color:0x18232d,metalness:.65,roughness:.4});
+  const glow=new THREE.MeshStandardMaterial({color:0x65eaff,emissive:0x1688bb,emissiveIntensity:2,metalness:.25});
+  function part(parent,geo,mat,x,y,z,sx=1,sy=1,sz=1){
+    const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+  }
+  // Torse blindé et noyau lumineux.
+  part(root,new THREE.BoxGeometry(.98,1.05,.48),armor,0,1.65,0);
+  part(root,new THREE.BoxGeometry(.58,.58,.12),dark,0,1.72,-.29);
+  part(root,new THREE.OctahedronGeometry(.22,1),glow,0,1.76,-.39);
+  part(root,new THREE.BoxGeometry(.72,.18,.56),steel,0,2.22,0);
+  // Tête mécanique, visière et antennes.
+  const head=new THREE.Group();head.position.set(0,2.48,0);root.add(head);
+  part(head,new THREE.BoxGeometry(.48,.43,.42),steel,0,0,0);
+  part(head,new THREE.BoxGeometry(.36,.11,.08),glow,0,.04,-.23);
+  part(head,new THREE.ConeGeometry(.07,.28,6),armor,-.22,.34,0,1,1,1);
+  part(head,new THREE.ConeGeometry(.07,.28,6),armor,.22,.34,0,1,1,1);
+  // Epaules, bras et mains articulés.
+  const arms=[];
+  for(const side of [-1,1]){
+    const arm=new THREE.Group();arm.position.set(side*.68,2.02,0);root.add(arm);arms.push(arm);
+    part(arm,new THREE.SphereGeometry(.25,12,10),steel,0,0,0,1.1,1,1);
+    part(arm,new THREE.BoxGeometry(.28,.62,.32),armor,0,-.4,0);
+    part(arm,new THREE.SphereGeometry(.16,10,8),dark,0,-.77,0);
+    part(arm,new THREE.BoxGeometry(.3,.32,.3),steel,0,-.98,-.02);
+    part(arm,new THREE.BoxGeometry(.12,.5,.12),armor,side*.12,-.35,-.18,1,1,.7);
+  }
+  // Bassin et jambes blindées.
+  part(root,new THREE.BoxGeometry(.72,.35,.42),dark,0,1.03,0);
+  const legs=[];
+  for(const side of [-1,1]){
+    const leg=new THREE.Group();leg.position.set(side*.25,.92,0);root.add(leg);legs.push(leg);
+    part(leg,new THREE.BoxGeometry(.3,.65,.34),armor,0,-.32,0);
+    part(leg,new THREE.BoxGeometry(.38,.22,.55),steel,0,-.72,-.08);
+    part(leg,new THREE.BoxGeometry(.12,.42,.38),dark,0,-.36,.2);
+  }
+  root.userData={arms,legs,head};
+  return root;
+}
+const playerTransformer=makeTransformer();
+playerTransformer.visible=false;
+playerTransformer.scale.setScalar(1.12);
+player.add(playerTransformer);
+let transformerMode=false,attackCooldown=0;
+document.getElementById('transformer').addEventListener('click',()=>{
+  if(!active||inCar||insideBusiness)return;
+  transformerMode=!transformerMode;
+  localAvatar.visible=!transformerMode;
+  if(player.userData.humanModel)player.userData.humanModel.visible=!transformerMode;
+  playerTransformer.visible=transformerMode;
+  document.getElementById('transformer').classList.toggle('robotOn',transformerMode);
+  document.getElementById('hint').textContent=transformerMode?'TRANSFORMATION ! Tu contrôles le robot.':'Retour en mode humain.';
+});
+const enemyRobots=[];
+for(const p of [[18,-24],[-32,42],[62,28]]){
+  const enemy=makeTransformer(0x852c31,0xaaaeb3);
+  enemy.position.set(p[0],.08,p[1]);enemy.scale.setScalar(.95);scene.add(enemy);
+  enemy.userData.health=100;enemy.userData.hitFlash=0;enemyRobots.push(enemy);
+}
+function attackRobot(){
+  if(!active||!transformerMode||attackCooldown>0)return;
+  attackCooldown=.65;
+  const target=enemyRobots.filter(e=>e.visible&&e.userData.health>0)
+    .sort((a,b)=>a.position.distanceTo(player.position)-b.position.distanceTo(player.position))[0];
+  if(!target||target.position.distanceTo(player.position)>10){
+    document.getElementById('hint').textContent='Aucun robot ennemi à portée. Approche-toi.';
+    return;
+  }
+  target.userData.health-=35;target.userData.hitFlash=.22;
+  target.rotation.y=Math.atan2(player.position.x-target.position.x,player.position.z-target.position.z);
+  if(target.userData.health<=0){
+    target.visible=false;document.getElementById('hint').textContent='Robot ennemi neutralisé !';
+  }else{
+    document.getElementById('hint').textContent='Impact ! Ennemi : '+target.userData.health+'%';
+  }
+}
+document.getElementById('attack').addEventListener('click',attackRobot);
+
 // Repère permanent pour identifier le personnage contrôlé.
 const playerMarker=new THREE.Group();
 const markerRing=new THREE.Mesh(new THREE.TorusGeometry(.62,.055,8,40),new THREE.MeshBasicMaterial({color:0xffd43b,transparent:true,opacity:.92}));
@@ -1501,7 +1590,7 @@ if(nearest){
 car=nearest;inCar=true;player.visible=false;
 document.getElementById('hint').textContent='Tu conduis ! ACTION pour sortir';
 }else{
-document.getElementById('hint').textContent='Approche-toi de la porte d’une maison ou d’un véhicule';
+document.getElementById('hint').textContent='Approche-toi d’une maison, d’un véhicule ou transforme-toi en robot';
 }
 }
 document.getElementById('action').onclick=action;
@@ -1538,9 +1627,16 @@ angle=targetAngle;
 const speed=(running?9:5)*inputPower;
 moveCharacter(player,-Math.sin(targetAngle)*speed*dt,-Math.cos(targetAngle)*speed*dt,.62);
 walk+=dt*(running?12:7)*Math.max(.45,inputPower);
-setHumanMotion(player,running?'run':'walk');
+if(!transformerMode)setHumanMotion(player,running?'run':'walk');
+else{
+  const swing=Math.sin(clock.elapsedTime*8)*.32;
+  playerTransformer.userData.arms[0].rotation.x=swing;
+  playerTransformer.userData.arms[1].rotation.x=-swing;
+  playerTransformer.userData.legs[0].rotation.x=-swing*.55;
+  playerTransformer.userData.legs[1].rotation.x=swing*.55;
+}
 }else{
-setHumanMotion(player,'idle');
+if(!transformerMode)setHumanMotion(player,'idle');
 }
 
 player.position.x=THREE.MathUtils.clamp(player.position.x,-110,110);
@@ -1571,6 +1667,25 @@ trafficCars.forEach(v=>{
   if(v.mesh.position.z>118)v.mesh.position.z=-118;
 });
 
+// COMBAT : les robots ennemis avancent vers le joueur lorsqu'il est proche.
+attackCooldown=Math.max(0,attackCooldown-dt);
+enemyRobots.forEach(enemy=>{
+  if(!enemy.visible)return;
+  const dx=player.position.x-enemy.position.x,dz=player.position.z-enemy.position.z;
+  const distance=Math.hypot(dx,dz);
+  if(distance<26&&distance>4){
+    enemy.position.x+=(dx/distance)*dt*1.15;
+    enemy.position.z+=(dz/distance)*dt*1.15;
+    enemy.rotation.y=Math.atan2(dx,dz);
+    const step=Math.sin(clock.elapsedTime*5)*.12;
+    enemy.userData.legs[0].rotation.x=step;
+    enemy.userData.legs[1].rotation.x=-step;
+  }
+  if(enemy.userData.hitFlash>0){
+    enemy.userData.hitFlash-=dt;
+    enemy.scale.setScalar(.95+(enemy.userData.hitFlash>.1?.08:0));
+  }else enemy.scale.setScalar(.95);
+});
 // PIETONS
 pedestrians.forEach((p,i)=>{
   moveCharacter(p,Math.sin(i*4+clock.elapsedTime)*p.userData.walkSpeed*dt,Math.cos(i*3+clock.elapsedTime)*p.userData.walkSpeed*dt,.48);
