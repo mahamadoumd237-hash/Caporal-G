@@ -216,11 +216,18 @@ bamakoSkyLoader.load(
 );
 scene.fog=new THREE.Fog(0x91c4e2,100,250);
 
-const cameraViewHeight=20;
 const cameraAspect=innerWidth/innerHeight;
-const camera=new THREE.OrthographicCamera(-cameraViewHeight*cameraAspect/2,cameraViewHeight*cameraAspect/2,cameraViewHeight/2,-cameraViewHeight/2,.1,400);
+// Caméra perspective fiable sur Android : cadre le personnage et le terrain.
+const camera=new THREE.PerspectiveCamera(55,cameraAspect,.1,600);
 const renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 renderer.domElement.setAttribute('aria-label','Vue du jeu MALI GAME');
+renderer.domElement.style.position='fixed';
+renderer.domElement.style.inset='0';
+renderer.domElement.style.width='100vw';
+renderer.domElement.style.height='100dvh';
+renderer.domElement.style.zIndex='1';
+renderer.domElement.style.display='block';
+renderer.domElement.style.pointerEvents='none';
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 renderer.shadowMap.enabled=true;
@@ -1075,8 +1082,8 @@ player.traverse(part=>{
 });
 // Le joueur est replacé au premier plan de la scène et la caméra le cadre.
 scene.add(player);
-camera.position.set(0,player.position.y+4.2,player.position.z+7.5);
-camera.lookAt(player.position.x,player.position.y+1.35,player.position.z);
+camera.position.set(player.position.x,player.position.y+12,player.position.z+18);
+camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);
 camera.updateProjectionMatrix();
 
 // PIETONS
@@ -1547,16 +1554,14 @@ if(!inCar&&!insideBusiness){
 // CAMERA
 // CAMERA 2D ORTHOGRAPHIQUE : suit le personnage depuis l'arrière.
 // Le décor reste en 3D, mais sans perspective de profondeur (style 2.5D).
-const back=11;
+const back=18;
 const cameraTarget=new THREE.Vector3(
   player.position.x+Math.sin(player.rotation.y)*back,
-  player.position.y+7.2,
+  player.position.y+12,
   player.position.z+Math.cos(player.rotation.y)*back
 );
-camera.position.lerp(cameraTarget,1-Math.exp(-dt*5));
-camera.lookAt(player.position.x,player.position.y+1.35,player.position.z);
-camera.near=.1;
-camera.far=400;
+camera.position.lerp(cameraTarget,1-Math.exp(-dt*4));
+camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);
 camera.updateProjectionMatrix();
 
 // VOITURES QUI CIRCULENT EN CONTINU SUR LES AVENUES
@@ -1649,13 +1654,11 @@ document.getElementById('hint').textContent='Moteur 3D chargé ('+moduleSource+'
 window.dispatchEvent(new Event('maligame-ready'));
 
 addEventListener('resize',()=>{
-const aspect=innerWidth/innerHeight;
-camera.left=-cameraViewHeight*aspect/2;
-camera.right=cameraViewHeight*aspect/2;
-camera.top=cameraViewHeight/2;
-camera.bottom=-cameraViewHeight/2;
+camera.aspect=innerWidth/innerHeight;
 camera.updateProjectionMatrix();
 renderer.setSize(innerWidth,innerHeight);
+renderer.domElement.style.width='100vw';
+renderer.domElement.style.height='100dvh';
 });
 </script>
 </body>
