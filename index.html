@@ -1152,7 +1152,7 @@ const playerTag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTexture,transp
 playerTag.scale.set(2.05,.6,1);playerTag.position.set(0,3.05,0);player.add(playerTag);
 player.position.set(0,surfaceHeight(0,5)+.08,5);
 // Apparition garantie du joueur au point de départ dégagé.
-player.visible=true;localAvatar.visible=true;identity.visible=true;playerTag.visible=true;
+player.visible=true;localAvatar.visible=!transformerMode;playerTransformer.visible=transformerMode;identity.visible=true;playerTag.visible=true;
 player.position.y=surfaceHeight(player.position.x,player.position.z)+.08;
 // Sécuriser le rendu du joueur : visibilité forcée, pas de culling sur ses pièces.
 player.visible=true;
